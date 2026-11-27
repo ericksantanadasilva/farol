@@ -1,6 +1,10 @@
 import { containersExemplo } from './docker/exemplo';
-import { converterContainer } from './docker/converter';
+import { montarRelatorio } from './relatorio';
 
-const containers = containersExemplo.map(converterContainer);
+const relatorio = await montarRelatorio(
+  async () => containersExemplo,
+  { cpuPercentual: 23, ramPercentual: 61, discoPercentual: 44 },
+  new Date(),
+);
 
-console.log(JSON.stringify(containers, null, 2));
+console.log(JSON.stringify(relatorio, null, 2));
