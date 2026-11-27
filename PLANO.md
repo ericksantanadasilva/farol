@@ -205,7 +205,7 @@ Cada etapa termina com um teste e pelo menos um commit.
 ## Andamento
 
 - **27/11/2026 — agente (parcial):** projeto em `agente/` com TypeScript, `tsx`, Vitest e esbuild (29 testes). Pronto: tipos do contrato, conversão do `inspect`, relatório com falha do Docker e de cada métrica isolada, métricas reais, cliente HTTP do Docker, configuração por variáveis de ambiente (o modo de exemplo precisa ser ligado explicitamente), Dockerfile em dois estágios e compose com `tecnativa/docker-socket-proxy` (só `CONTAINERS`) numa rede interna. Testado na VPS: leu os containers reais, e o proxy respondeu 403 para listar imagens e para uma escrita.
-- **Falta no agente:** repetir a cada minuto, enviar para a API, ignorar containers temporários (o próprio `docker compose run` cria um com nome aleatório), fixar a versão da imagem do proxy e construir a imagem definitiva a partir do GitHub, não da pasta do code-server.
+- **Falta no agente:** enviar para a API. Feito em 27/11: repetição a cada minuto com parada limpa (`SIGTERM`), containers temporários ignorados (`com.docker.compose.oneoff=True`) e os marcados com `farol.ignorar=true`, e proxy fixado pelo digest. A imagem definitiva ainda deve ser construída a partir do GitHub.
 - O disco é medido pela raiz do container, que fica no mesmo disco da VPS onde o Docker guarda os dados. Se isso mudar, montar uma pasta do disco certo.
 
 ## Pendências
