@@ -1,0 +1,211 @@
+# Farol (nome provisório): plano da versão 1
+
+Monitor pessoal de VPS, containers, sites e APIs, com app Android.
+Este documento reúne as decisões do planejamento. O que ainda não foi decidido está em **Pendências**.
+
+## Como trabalhar neste projeto
+
+- Fazer uma etapa pequena por vez e explicar o que foi feito e por quê. Entender o código faz parte do objetivo.
+- **O assistente de código não faz commit.** Ao fim de cada etapa lógica, ele avisa e o Erick commita.
+- Commits pequenos, no padrão Conventional Commits, com texto em português.
+- Nunca pedir, mostrar ou versionar senhas, chaves e tokens.
+- Em caso de Pendência ou conflito com este plano, perguntar antes de decidir.
+
+## 1. Escopo da versão 1
+
+**Entra:** várias VPS com Docker; sites e APIs por HTTP; status, incidentes e histórico básico; push, incluindo disco; vários aparelhos; desbloqueio local; manutenção temporária.
+
+**Fica fora:** várias contas de usuário (cada pessoa interessada instalaria a própria cópia no futuro), alerta de CPU e RAM, VPS sem Docker.
+
+Não deixar endereços nem dados pessoais fixos no código.
+
+## 2. Arquitetura
+
+```
+Agente na VPS  --HTTPS-->  API no Workers  <--HTTPS--  App Android
+                           |  D1 (banco)
+                           |  tarefa agendada a cada minuto --> sites e APIs
+                           +--> push para os aparelhos
+```
+
+| Parte | Tecnologia | Papel |
+|---|---|---|
+| Agente | Node + TypeScript, em Docker | Coleta e envia os dados. Não abre portas na VPS |
+| API | Cloudflare Workers + Hono | Recebe dados, aplica regras, atende o app |
+| Banco | Cloudflare D1 (estilo SQLite) | Estado atual e incidentes |
+| App | Expo | Telas, push e desbloqueio local |
+
+Na API, separar as rotas da lógica de negócio.
+
+### Agente
+- A mesma imagem em todas as VPS, compatível com ARM e x86; muda só a configuração.
+- Acessa o Docker por um proxy que permita somente a leitura necessária. O `docker.sock` pode dar controle da VPS: não expor o Docker à internet.
+- O `inspect` do Docker devolve as variáveis de ambiente dos containers, que podem ter segredos. O agente envia **só os campos do contrato**, e o proxy fica numa rede isolada, acessível apenas pelo agente. Nunca conectar o code-server ao proxy.
+- Descobre os containers a cada coleta, sem lista fixa.
+- Não envia variáveis de ambiente, logs nem comandos dos containers.
+- Métricas: CPU por `/proc/stat` (duas amostras com 1 s de intervalo, incluindo `steal`), RAM por `/proc/meminfo` (`MemAvailable`) e disco por `statfs`, descontando a reserva do administrador como o `df`. Testado em 27/11/2026: de dentro de um container, `/proc` mostra os valores da VPS inteira.
+- O disco da VPS será montado numa pasta do container do agente, e o caminho dela vai por configuração.
+
+## 3. Contrato do agente
+
+`POST /agente/relatorios`, a cada minuto. O token vai no cabeçalho, via HTTPS, e identifica a fonte.
+
+```json
+{
+  "versaoContrato": 1,
+  "coletadoEm": "2026-11-26T20:47:00Z",
+  "coletaDockerOk": true,
+  "servidor": { "cpuPercentual": 23, "ramPercentual": 61, "discoPercentual": 44 },
+  "containers": [
+    {
+      "nome": "n8n",
+      "estado": "running",
+      "saude": "healthy",
+      "iniciadoEm": "2026-11-23T12:00:00Z"
+    }
+  ]
+}
+```
+
+- `coletadoEm` está em UTC. Para detectar falta de sinal, usar a hora de **recebimento** na API.
+- `coletaDockerOk: false`: containers ficam **sem informação**, não ausentes.
+- `saude` é `null` quando o container não tem healthcheck.
+- Cada métrica do `servidor` pode ser `null` se a leitura dela falhar. A API trata isso como "sem informação" para aquela métrica.
+- Se algum container não puder ser convertido, a coleta inteira vale como `coletaDockerOk: false`, sem lista parcial.
+- Fluxo: autenticar, validar, processar, responder `204`.
+- Erros: `401` token inválido ou revogado; `400` dados inválidos; `500` falha na API.
+- Ao mudar o contrato, manter o suporte aos agentes antigos durante a atualização.
+
+## 4. Regras
+
+### Recursos
+- Tipos: container, disco e URL.
+- Estados: no ar, caiu, ausente, sem informação, em manutenção e arquivado.
+- Container novo entra sozinho. Identificar por fonte + nome, porque o ID muda ao recriar.
+- Container que some fica ausente. Só sai do monitoramento quando arquivado.
+- Permitir ignorar containers temporários.
+
+### Alertas
+
+| Situação | Regra |
+|---|---|
+| Agente sem sinal | Alerta após 3 min |
+| Container parado, ausente ou `unhealthy` | Alerta se durar 3 min |
+| Site ou API | Teste a cada minuto; alerta após 3 falhas seguidas |
+| Recuperação | Avisar; em sites, após 2 sucessos seguidos |
+| Repetição | Um push no início do problema |
+| Disco | Um push em 80% (aviso) e outro em 90% (crítico); limites ajustáveis e iguais para todas as VPS |
+| Oscilação do disco | Liberar o nível só 5 pontos abaixo do limite |
+| Manutenção | Silencia até o horário definido e volta sozinha |
+
+- VPS sem sinal: **um** alerta da fonte; containers ficam sem informação. Isso não prova que a VPS desligou.
+- A falta de sinal é detectada pela tarefa agendada, não pela rota do agente.
+- Os tempos são aproximados.
+- Notificações mostram pouca informação, pois podem aparecer na tela bloqueada.
+
+## 5. Banco
+
+| Tabela | Principais campos |
+|---|---|
+| `ajustes` | limites de disco |
+| `aparelhos` | nome, hash do token de sessão, token de push, último acesso, revogado em |
+| `fontes` | nome, tipo, ambiente (laboratório ou produção), URL ou hash do token do agente, último sinal, CPU, RAM, manutenção até, arquivada em |
+| `recursos` | fonte, tipo, nome, estado, métricas atuais, problema desde, falhas e sucessos seguidos |
+| `incidentes` | recurso ou fonte, motivo, gravidade, aberto em, resolvido em |
+
+- Recurso único por fonte + tipo + nome.
+- No máximo um incidente aberto por problema.
+- Alertas de produção têm mais prioridade.
+- Não guardar uma linha por verificação. Incidentes resolvidos ficam por 90 dias.
+- O token de push precisa ser recuperável; os tokens de acesso são guardados só como hash.
+
+## 6. Rotas
+
+| Rota | Para quê |
+|---|---|
+| `POST /agente/relatorios` | Receber dados da VPS (token do agente) |
+| `POST /sessoes` | Receber chave de acesso e nome do aparelho; criar sessão |
+| `DELETE /sessoes/atual` | Sair do aparelho e parar o push |
+| `GET /status` | Resumo e hora da última verificação |
+| `GET /fontes/:id` | Detalhes, métricas e recursos |
+| `GET /incidentes` | Histórico com filtro e paginação |
+| `POST /fontes` | Cadastrar VPS, site ou API |
+| `PATCH /fontes/:id` | Editar, definir manutenção ou arquivar |
+| `POST /fontes/:id/token` | Trocar o token da VPS |
+| `PATCH /recursos/:id` | Arquivar ou reativar |
+| `GET /aparelhos` | Listar aparelhos |
+| `PUT /aparelhos/atual/push` | Salvar o token de push |
+| `DELETE /aparelhos/:id` | Revogar acesso e parar o push |
+| `GET /ajustes` | Consultar limites de disco |
+| `PATCH /ajustes` | Alterar limites |
+
+- As rotas do app exigem sessão, exceto `POST /sessoes`.
+- Token da VPS aparece só na criação ou na troca. A troca invalida o anterior.
+- `POST /fontes` testa o site. Se falhar, avisar e permitir salvar. URL inválida ou bloqueada por segurança é recusada.
+- Restringir os destinos que a verificação HTTP pode acessar, inclusive após redirecionamentos.
+- Não há exclusão de fonte na versão 1: arquivar preserva o histórico.
+
+## 7. Acesso e segurança
+
+- Sem senha criada por pessoa: usar uma **chave aleatória de 256 bits**, gerada no computador e guardada em gerenciador de senhas.
+- O hash SHA-256 da chave fica nos secrets do Workers. Esse hash rápido não serve para senhas comuns.
+- A chave é informada uma vez por aparelho. A API devolve um token de sessão aleatório e exclusivo; o app guarda só o token, no `SecureStore`.
+- Limitar tentativas de login.
+- Sessão: expirar após 90 dias sem uso **somente se** a renovação em segundo plano funcionar bem no teste. Caso contrário, sem expiração automática, com revogação manual. Se uma sessão expirar, o push para e o app avisa ao ser aberto.
+- Chave perdida: gerar outra e trocar o secret. Se vazou, revogar também todas as sessões e conferir os aparelhos.
+- Cada agente tem um token próprio e revogável.
+- Desbloqueio local: biometria compatível, com PIN ou padrão do celular como alternativa. Pedir ao abrir e ao voltar após um tempo em segundo plano. Não substitui a sessão da API.
+
+## 8. App
+
+- Referência visual: HUD de GTA VI (barras finas no topo esquerdo, estrelas e contador no topo direito, minimapa no canto inferior esquerdo, fundo desfocado), com identidade própria, sem logo, artes ou fontes do jogo. Seguir o protótipo.
+- Fontes em lista rolável: Todas, cada VPS e sites.
+- VPS mostra radar, CPU, RAM, disco e containers; site mostra código HTTP e tempo de resposta.
+- Status sempre com texto ou ícone, além da cor.
+- No primeiro acesso, o app pede o **endereço da API** (só HTTPS), a chave e o nome do aparelho, porque o endereço não fica fixo no código.
+- Telas: acesso, status, cadastro de fonte, detalhes, histórico e ajustes (incluindo aparelhos).
+- Prever telas vazias, carregando e sem internet. Com dados antigos, **não mostrar "tudo no ar"**; mostrar a hora da última verificação.
+- Cadastro de VPS: nome, token e comando de instalação, "aguardando sinal" e containers detectados.
+- Cadastro de site: nome, URL e teste imediato. Uma rota `/health` é opcional.
+
+## 9. Limites do plano gratuito
+
+Conferidos em pesquisa em 26/11/2026; confirmar na documentação oficial antes de publicar.
+
+- Workers: 10 ms de CPU por execução; 50 chamadas externas por execução.
+- D1: 100 mil linhas gravadas por dia. Cada VPS faz 1.440 envios por dia.
+- Gravar só o necessário (o último sinal muda a cada envio). Índices também contam nas gravações.
+- Conferir também os limites de consultas por execução do D1.
+- Medir CPU, gravações e chamadas nos testes. Contar as chamadas de push.
+
+## 10. Etapas
+
+Cada etapa termina com um teste e pelo menos um commit.
+
+1. **Base:** organizar o repositório (agente, API, app) e criar uma rota `/health`, rodando localmente e depois publicada.
+2. **Testes de risco:** push e desbloqueio no Android; leitura do Docker e do disco no agente.
+3. **Banco:** criar as tabelas no D1.
+4. **Agente:** coletar e mostrar o JSON localmente.
+5. **Recebimento:** autenticar, validar e salvar o relatório, com um token de teste.
+6. **Regras:** incidentes, tolerâncias, falta de sinal e recuperação, com testes automatizados.
+7. **HTTP:** verificações agendadas e restrições de URL.
+8. **Acesso:** sessões, aparelhos e limite de tentativas.
+9. **Rotas do app:** consultas, cadastros e ajustes. Nenhuma publicada sem autenticação.
+10. **Push:** envio a vários aparelhos, sem repetição.
+11. **App:** telas, estados e desbloqueio.
+12. **Entrega:** medir limites, limpar histórico antigo, escrever o README com diagrama e criar modo demonstração sem dados reais.
+
+## Andamento
+
+- **27/11/2026 — agente (parcial):** projeto em `agente/` com TypeScript, `tsx` e Vitest. Pronto e testado: tipos do contrato, conversão do `inspect` do Docker, montagem do relatório com falha do Docker isolada e métricas reais de CPU, RAM e disco com falha isolada por métrica. Os containers ainda vêm de dados de exemplo.
+- **Falta no agente:** ler o Docker real pelo proxy, configuração por variáveis de ambiente, repetição a cada minuto, envio para a API, Dockerfile e compose.
+- O desenvolvimento acontece no code-server, que roda num container sem acesso ao Docker. Os testes com o Docker real são feitos pelo SSH.
+
+## Pendências
+
+Propostas abaixo ainda **não foram aprovadas**.
+
+- **Sucesso no HTTP:** proposta de aceitar respostas 2xx em até 10 segundos, seguindo redirecionamentos permitidos. Decidir antes da etapa 7.
+- **Quem vigia o vigia:** escolher um serviço externo simples que avise se a API ou a tarefa agendada parar. Verificar só `/health` não prova que a tarefa está rodando.
+- **Recuperação de containers e disco:** definir quantas leituras boas confirmam a recuperação de um container, e quando avisar a do disco.
+- **Nome definitivo.**
