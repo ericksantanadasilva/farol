@@ -204,9 +204,9 @@ Cada etapa termina com um teste e pelo menos um commit.
 
 ## Andamento
 
-- **27/11/2026 — agente (parcial):** projeto em `agente/` com TypeScript, `tsx` e Vitest. Pronto e testado: tipos do contrato, conversão do `inspect` do Docker, montagem do relatório com falha do Docker isolada e métricas reais de CPU, RAM e disco com falha isolada por métrica. Os containers ainda vêm de dados de exemplo.
-- **Falta no agente:** ler o Docker real pelo proxy, configuração por variáveis de ambiente, repetição a cada minuto, envio para a API, Dockerfile e compose.
-- O desenvolvimento acontece no code-server, que roda num container sem acesso ao Docker. Os testes com o Docker real são feitos pelo SSH.
+- **27/11/2026 — agente (parcial):** projeto em `agente/` com TypeScript, `tsx`, Vitest e esbuild (29 testes). Pronto: tipos do contrato, conversão do `inspect`, relatório com falha do Docker e de cada métrica isolada, métricas reais, cliente HTTP do Docker, configuração por variáveis de ambiente (o modo de exemplo precisa ser ligado explicitamente), Dockerfile em dois estágios e compose com `tecnativa/docker-socket-proxy` (só `CONTAINERS`) numa rede interna. Testado na VPS: leu os containers reais, e o proxy respondeu 403 para listar imagens e para uma escrita.
+- **Falta no agente:** repetir a cada minuto, enviar para a API, ignorar containers temporários (o próprio `docker compose run` cria um com nome aleatório), fixar a versão da imagem do proxy e construir a imagem definitiva a partir do GitHub, não da pasta do code-server.
+- O disco é medido pela raiz do container, que fica no mesmo disco da VPS onde o Docker guarda os dados. Se isso mudar, montar uma pasta do disco certo.
 
 ## Pendências
 
