@@ -1,0 +1,24 @@
+services:
+  proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    environment:
+      CONTAINERS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-leitura
+    restart: unless-stopped
+
+  agente:
+    build: .
+    image: farol-agente:dev
+    environment:
+      FAROL_DOCKER_URL: http://proxy:2375
+    networks:
+      - docker-leitura
+    depends_on:
+      - proxy
+
+networks:
+  docker-leitura:
+    internal: true
