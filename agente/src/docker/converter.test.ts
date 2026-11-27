@@ -45,6 +45,13 @@ describe('converterContainer', () => {
     expect(resultado.iniciadoEm).toBe('2026-11-15T10:20:31.482Z');
   });
 
+  it('aceita datas com menos de 9 casas decimais', () => {
+    const resultado = converterContainer(
+      criarContainer({ StartedAt: '2026-10-30T04:20:44.87380585Z' }),
+    );
+    expect(resultado.iniciadoEm).toBe('2026-10-30T04:20:44.873Z');
+  });
+
   it('usa null quando o container nunca rodou', () => {
     const resultado = converterContainer(
       criarContainer({ Status: 'created', StartedAt: '0001-01-01T00:00:00Z' }),
