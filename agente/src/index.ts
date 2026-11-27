@@ -1,9 +1,10 @@
 import { containersExemplo } from './docker/exemplo';
+import { coletarMetricas } from './metricas/coletar';
 import { montarRelatorio } from './relatorio';
 
 const relatorio = await montarRelatorio(
   async () => containersExemplo,
-  { cpuPercentual: 23, ramPercentual: 61, discoPercentual: 44 },
+  await coletarMetricas(),
   new Date(),
 );
 

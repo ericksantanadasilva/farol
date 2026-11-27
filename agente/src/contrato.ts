@@ -10,9 +10,9 @@ export type EstadoContainer =
 export type SaudeContainer = 'starting' | 'healthy' | 'unhealthy' | null;
 
 export interface MetricasServidor {
-  cpuPercentual: number;
-  ramPercentual: number;
-  discoPercentual: number;
+  cpuPercentual: number | null;
+  ramPercentual: number | null;
+  discoPercentual: number | null;
 }
 
 export interface ContainerRelatorio {
