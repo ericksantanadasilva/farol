@@ -28,16 +28,17 @@ Agente na VPS  --HTTPS-->  API no Workers  <--HTTPS--  App Android
                            +--> push para os aparelhos
 ```
 
-| Parte | Tecnologia | Papel |
-|---|---|---|
-| Agente | Node + TypeScript, em Docker | Coleta e envia os dados. Não abre portas na VPS |
-| API | Cloudflare Workers + Hono | Recebe dados, aplica regras, atende o app |
-| Banco | Cloudflare D1 (estilo SQLite) | Estado atual e incidentes |
-| App | Expo | Telas, push e desbloqueio local |
+| Parte  | Tecnologia                    | Papel                                           |
+| ------ | ----------------------------- | ----------------------------------------------- |
+| Agente | Node + TypeScript, em Docker  | Coleta e envia os dados. Não abre portas na VPS |
+| API    | Cloudflare Workers + Hono     | Recebe dados, aplica regras, atende o app       |
+| Banco  | Cloudflare D1 (estilo SQLite) | Estado atual e incidentes                       |
+| App    | Expo                          | Telas, push e desbloqueio local                 |
 
 Na API, separar as rotas da lógica de negócio.
 
 ### Agente
+
 - A mesma imagem em todas as VPS, compatível com ARM e x86; muda só a configuração.
 - Acessa o Docker por um proxy que permita somente a leitura necessária. O `docker.sock` pode dar controle da VPS: não expor o Docker à internet.
 - O `inspect` do Docker devolve as variáveis de ambiente dos containers, que podem ter segredos. O agente envia **só os campos do contrato**, e o proxy fica numa rede isolada, acessível apenas pelo agente. Nunca conectar o code-server ao proxy.
@@ -55,7 +56,11 @@ Na API, separar as rotas da lógica de negócio.
   "versaoContrato": 1,
   "coletadoEm": "2026-11-26T20:47:00Z",
   "coletaDockerOk": true,
-  "servidor": { "cpuPercentual": 23, "ramPercentual": 61, "discoPercentual": 44 },
+  "servidor": {
+    "cpuPercentual": 23,
+    "ramPercentual": 61,
+    "discoPercentual": 44
+  },
   "containers": [
     {
       "nome": "n8n",
@@ -79,6 +84,7 @@ Na API, separar as rotas da lógica de negócio.
 ## 4. Regras
 
 ### Recursos
+
 - Tipos: container, disco e URL.
 - Estados: no ar, caiu, ausente, sem informação, em manutenção e arquivado.
 - Container novo entra sozinho. Identificar por fonte + nome, porque o ID muda ao recriar.
@@ -87,17 +93,18 @@ Na API, separar as rotas da lógica de negócio.
 
 ### Alertas
 
-| Situação | Regra |
-|---|---|
-| Agente sem sinal | Alerta após 3 min |
-| Container parado, ausente ou `unhealthy` | Alerta se durar 3 min |
-| Site ou API | Teste a cada minuto; alerta após 3 falhas seguidas |
-| Recuperação | Avisar; em sites, após 2 sucessos seguidos |
-| Repetição | Um push no início do problema |
-| Disco | Um push em 80% (aviso) e outro em 90% (crítico); limites ajustáveis e iguais para todas as VPS |
-| Oscilação do disco | Liberar o nível só 5 pontos abaixo do limite |
-| Manutenção | Silencia até o horário definido e volta sozinha |
+| Situação                                 | Regra                                                                                          |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Agente sem sinal                         | Alerta após 3 min                                                                              |
+| Container parado, ausente ou `unhealthy` | Alerta se durar 3 min                                                                          |
+| Site ou API                              | Teste a cada minuto; alerta após 3 falhas seguidas                                             |
+| Recuperação                              | Avisar; em sites, após 2 sucessos seguidos                                                     |
+| Repetição                                | Um push no início do problema                                                                  |
+| Disco                                    | Um push em 80% (aviso) e outro em 90% (crítico); limites ajustáveis e iguais para todas as VPS |
+| Oscilação do disco                       | Liberar o nível só 5 pontos abaixo do limite                                                   |
+| Manutenção                               | Silencia até o horário definido e volta sozinha                                                |
 
+- A saúde do container (`unhealthy`) só conta quando ele está rodando. O Docker mantém a última saúde mesmo depois de parar.
 - VPS sem sinal: **um** alerta da fonte; containers ficam sem informação. Isso não prova que a VPS desligou.
 - A falta de sinal é detectada pela tarefa agendada, não pela rota do agente.
 - Os tempos são aproximados.
@@ -105,13 +112,13 @@ Na API, separar as rotas da lógica de negócio.
 
 ## 5. Banco
 
-| Tabela | Principais campos |
-|---|---|
-| `ajustes` | limites de disco |
-| `aparelhos` | nome, hash do token de sessão, token de push, último acesso, revogado em |
-| `fontes` | nome, tipo, ambiente (laboratório ou produção), URL ou hash do token do agente, último sinal, CPU, RAM, manutenção até, arquivada em |
-| `recursos` | fonte, tipo, nome, estado, métricas atuais, problema desde, falhas e sucessos seguidos |
-| `incidentes` | recurso ou fonte, motivo, gravidade, aberto em, resolvido em |
+| Tabela       | Principais campos                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ajustes`    | limites de disco                                                                                                                     |
+| `aparelhos`  | nome, hash do token de sessão, token de push, último acesso, revogado em                                                             |
+| `fontes`     | nome, tipo, ambiente (laboratório ou produção), URL ou hash do token do agente, último sinal, CPU, RAM, manutenção até, arquivada em |
+| `recursos`   | fonte, tipo, nome, estado, métricas atuais, problema desde, falhas e sucessos seguidos                                               |
+| `incidentes` | recurso ou fonte, motivo, gravidade, aberto em, resolvido em                                                                         |
 
 - Recurso único por fonte + tipo + nome.
 - No máximo um incidente aberto por problema.
@@ -121,23 +128,23 @@ Na API, separar as rotas da lógica de negócio.
 
 ## 6. Rotas
 
-| Rota | Para quê |
-|---|---|
-| `POST /agente/relatorios` | Receber dados da VPS (token do agente) |
-| `POST /sessoes` | Receber chave de acesso e nome do aparelho; criar sessão |
-| `DELETE /sessoes/atual` | Sair do aparelho e parar o push |
-| `GET /status` | Resumo e hora da última verificação |
-| `GET /fontes/:id` | Detalhes, métricas e recursos |
-| `GET /incidentes` | Histórico com filtro e paginação |
-| `POST /fontes` | Cadastrar VPS, site ou API |
-| `PATCH /fontes/:id` | Editar, definir manutenção ou arquivar |
-| `POST /fontes/:id/token` | Trocar o token da VPS |
-| `PATCH /recursos/:id` | Arquivar ou reativar |
-| `GET /aparelhos` | Listar aparelhos |
-| `PUT /aparelhos/atual/push` | Salvar o token de push |
-| `DELETE /aparelhos/:id` | Revogar acesso e parar o push |
-| `GET /ajustes` | Consultar limites de disco |
-| `PATCH /ajustes` | Alterar limites |
+| Rota                        | Para quê                                                 |
+| --------------------------- | -------------------------------------------------------- |
+| `POST /agente/relatorios`   | Receber dados da VPS (token do agente)                   |
+| `POST /sessoes`             | Receber chave de acesso e nome do aparelho; criar sessão |
+| `DELETE /sessoes/atual`     | Sair do aparelho e parar o push                          |
+| `GET /status`               | Resumo e hora da última verificação                      |
+| `GET /fontes/:id`           | Detalhes, métricas e recursos                            |
+| `GET /incidentes`           | Histórico com filtro e paginação                         |
+| `POST /fontes`              | Cadastrar VPS, site ou API                               |
+| `PATCH /fontes/:id`         | Editar, definir manutenção ou arquivar                   |
+| `POST /fontes/:id/token`    | Trocar o token da VPS                                    |
+| `PATCH /recursos/:id`       | Arquivar ou reativar                                     |
+| `GET /aparelhos`            | Listar aparelhos                                         |
+| `PUT /aparelhos/atual/push` | Salvar o token de push                                   |
+| `DELETE /aparelhos/:id`     | Revogar acesso e parar o push                            |
+| `GET /ajustes`              | Consultar limites de disco                               |
+| `PATCH /ajustes`            | Alterar limites                                          |
 
 - As rotas do app exigem sessão, exceto `POST /sessoes`.
 - Token da VPS aparece só na criação ou na troca. A troca invalida o anterior.
