@@ -7,4 +7,7 @@ export interface ContainerDocker {
       Status: string;
     };
   };
+  Config?: {
+    Labels?: Record<string, string> | null;
+  };
 }

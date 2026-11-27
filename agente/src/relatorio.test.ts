@@ -71,4 +71,20 @@ describe('montarRelatorio', () => {
     expect(relatorio.coletaDockerOk).toBe(false);
     expect(relatorio.containers).toEqual([]);
   });
+
+  it('deixa de fora os containers ignorados', async () => {
+    const temporario: ContainerDocker = {
+      ...containerValido,
+      Name: '/agente-run-123',
+      Config: { Labels: { 'com.docker.compose.oneoff': 'True' } },
+    };
+
+    const relatorio = await montarRelatorio(
+      async () => [containerValido, temporario],
+      metricas,
+      agora,
+    );
+
+    expect(relatorio.containers.map((c) => c.nome)).toEqual(['n8n']);
+  });
 });

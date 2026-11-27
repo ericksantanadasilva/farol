@@ -5,6 +5,7 @@ import type {
 } from './contrato';
 import type { ContainerDocker } from './docker/tipos';
 import { converterContainer } from './docker/converter';
+import { deveIgnorar } from './docker/filtro';
 
 export async function montarRelatorio(
   lerContainers: () => Promise<ContainerDocker[]>,
@@ -16,7 +17,7 @@ export async function montarRelatorio(
 
   try {
     const lidos = await lerContainers();
-    containers = lidos.map(converterContainer);
+    containers = lidos.filter((c) => !deveIgnorar(c)).map(converterContainer);
   } catch (erro) {
     coletaDockerOk = false;
     console.error('Falha ao coletar os containers:', erro);
