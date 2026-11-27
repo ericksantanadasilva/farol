@@ -18,6 +18,7 @@ services:
       - docker-leitura
     depends_on:
       - proxy
+    restart: unless-stopped
 
 networks:
   docker-leitura:
