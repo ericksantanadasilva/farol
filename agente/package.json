@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "FAROL_USAR_EXEMPLO=true tsx src/index.ts",
+    "dev": "FAROL_USAR_EXEMPLO=true FAROL_INTERVALO_SEGUNDOS=5 tsx src/index.ts",
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/agente.mjs",
     "typecheck": "tsc",
     "test": "vitest run"

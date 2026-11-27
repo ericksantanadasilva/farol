@@ -31,4 +31,29 @@ describe('lerConfig', () => {
     const config = lerConfig({ FAROL_USAR_EXEMPLO: 'true' });
     expect(config.caminhoDisco).toBe('/');
   });
+
+  it('usa 60 segundos como intervalo padrão', () => {
+    const config = lerConfig({ FAROL_USAR_EXEMPLO: 'true' });
+    expect(config.intervaloMs).toBe(60_000);
+  });
+
+  it('aceita um intervalo configurado', () => {
+    const config = lerConfig({
+      FAROL_USAR_EXEMPLO: 'true',
+      FAROL_INTERVALO_SEGUNDOS: '10',
+    });
+    expect(config.intervaloMs).toBe(10_000);
+  });
+
+  it('recusa um intervalo inválido ou curto demais', () => {
+    expect(() =>
+      lerConfig({
+        FAROL_USAR_EXEMPLO: 'true',
+        FAROL_INTERVALO_SEGUNDOS: 'abc',
+      }),
+    ).toThrow('FAROL_INTERVALO_SEGUNDOS inválido: abc');
+    expect(() =>
+      lerConfig({ FAROL_USAR_EXEMPLO: 'true', FAROL_INTERVALO_SEGUNDOS: '2' }),
+    ).toThrow('FAROL_INTERVALO_SEGUNDOS inválido: 2');
+  });
 });
