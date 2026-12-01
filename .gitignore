@@ -2,3 +2,7 @@ node_modules/
 dist/
 .env
 .env.*
+
+.wrangler/
+.dev.vars*
+worker-configuration.d.ts
