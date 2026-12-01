@@ -3,4 +3,11 @@
   "name": "farol-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "farol",
+      "database_id": "d3086758-8d55-499b-9ad3-02b0308328a3",
+    },
+  ],
 }
