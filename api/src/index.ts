@@ -7,6 +7,7 @@ import { relatorioSchema } from './agente/contrato';
 import { aplicarPlano, carregarEstado } from './agente/repositorio';
 import { processarRelatorio } from './regras/processar';
 import { gerarId } from './seguranca/tokens';
+import { verificarSinais } from './agendado/sinal';
 
 const app = new Hono<AppEnv>();
 
@@ -36,4 +37,9 @@ app.post(
   },
 );
 
-export default app;
+export default {
+  fetch: app.fetch,
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(verificarSinais(env.DB, new Date(), gerarId));
+  },
+} satisfies ExportedHandler<Env>;
