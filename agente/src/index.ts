@@ -4,6 +4,7 @@ import { containersExemplo } from './docker/exemplo';
 import { coletarMetricas } from './metricas/coletar';
 import { montarRelatorio } from './relatorio';
 import { repetir } from './repetir';
+import { enviarRelatorio } from './enviar';
 
 const config = lerConfig();
 const fonte = config.fonteContainers;
@@ -30,7 +31,8 @@ await repetir(
       metricas,
       coletadoEm,
     );
-    console.log(JSON.stringify(relatorio));
+    await enviarRelatorio(config.destino, relatorio);
+    console.log(`Relatório enviado: ${relatorio.containers.length} containers`);
   },
   config.intervaloMs,
   controle.signal,
