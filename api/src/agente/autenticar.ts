@@ -1,10 +1,10 @@
 import { createMiddleware } from 'hono/factory';
 import { hashToken } from '../seguranca/tokens';
 import type { AppEnv, FonteAutenticada } from '../tipos';
+import { lerBearer } from '../seguranca/bearer';
 
 export const autenticarAgente = createMiddleware<AppEnv>(async (c, next) => {
-  const cabecalho = c.req.header('Authorization');
-  const token = cabecalho?.startsWith('Bearer ') ? cabecalho.slice(7) : null;
+  const token = lerBearer(c.req.header('Authorization'));
   if (!token) {
     return c.json({ erro: 'não autorizado' }, 401);
   }
