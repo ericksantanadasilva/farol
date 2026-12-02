@@ -9,6 +9,7 @@ import { processarRelatorio } from './regras/processar';
 import { gerarId } from './seguranca/tokens';
 import { verificarSinais } from './agendado/sinal';
 import { sessoes } from './acesso/sessoes';
+import { aparelhos } from './acesso/aparelhos';
 
 const app = new Hono<AppEnv>();
 
@@ -17,6 +18,8 @@ app.get('/health', (c) => {
 });
 
 app.route('/sessoes', sessoes);
+
+app.route('/aparelhos', aparelhos);
 
 app.post(
   '/agente/relatorios',
