@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { textosIguais } from '../seguranca/comparar';
 import { gerarId, gerarToken, hashToken } from '../seguranca/tokens';
 import type { AppEnv } from '../tipos';
+import { autenticarAparelho } from './autenticar';
 
 const novaSessaoSchema = z.object({
   chave: z.string().min(1).max(200),
@@ -39,3 +40,13 @@ sessoes.post(
     return c.json({ aparelhoId: id, token }, 201);
   },
 );
+
+sessoes.delete('/atual', autenticarAparelho, async (c) => {
+  const aparelho = c.get('aparelho');
+  await c.env.DB.prepare(
+    'UPDATE aparelhos SET revogado_em = ?, token_push = NULL WHERE id = ?',
+  )
+    .bind(new Date().toISOString(), aparelho.id)
+    .run();
+  return c.body(null, 204);
+});
