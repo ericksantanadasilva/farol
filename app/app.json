@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "br.dev.ericksantana.farol",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#170B24",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -21,8 +22,6 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": [
-      "expo-secure-store"
-    ]
+    "plugins": ["expo-secure-store"]
   }
 }

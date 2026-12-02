@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "327545112688",
+    "project_id": "finance-ai-9d7e4",
+    "storage_bucket": "finance-ai-9d7e4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:327545112688:android:ea9cb12ae06f3b5d508cb5",
+        "android_client_info": {
+          "package_name": "br.dev.ericksantana.farol"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAO0A6_gMfaIe2Is7zGEm1lnetZ_Y_naHg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:327545112688:android:e0c47076a31ca8c9508cb5",
+        "android_client_info": {
+          "package_name": "br.dev.ericksantana.financeai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAO0A6_gMfaIe2Is7zGEm1lnetZ_Y_naHg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
