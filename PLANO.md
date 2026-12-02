@@ -207,6 +207,8 @@ Cada etapa termina com um teste e pelo menos um commit.
 - **27/11/2026 — agente (parcial):** projeto em `agente/` com TypeScript, `tsx`, Vitest e esbuild (29 testes). Pronto: tipos do contrato, conversão do `inspect`, relatório com falha do Docker e de cada métrica isolada, métricas reais, cliente HTTP do Docker, configuração por variáveis de ambiente (o modo de exemplo precisa ser ligado explicitamente), Dockerfile em dois estágios e compose com `tecnativa/docker-socket-proxy` (só `CONTAINERS`) numa rede interna. Testado na VPS: leu os containers reais, e o proxy respondeu 403 para listar imagens e para uma escrita.
 - **Falta no agente:** enviar para a API. Feito em 27/11: repetição a cada minuto com parada limpa (`SIGTERM`), containers temporários ignorados (`com.docker.compose.oneoff=True`) e os marcados com `farol.ignorar=true`, e proxy fixado pelo digest. A imagem definitiva ainda deve ser construída a partir do GitHub.
 - O disco é medido pela raiz do container, que fica no mesmo disco da VPS onde o Docker guarda os dados. Se isso mudar, montar uma pasta do disco certo.
+- **02/12/2026 — API:** Worker `farol-api` publicado em `farol-api.ericksantana.workers.dev`, com Hono, D1 (5 tabelas, local e remoto), autenticação do agente pelo hash do token, validação com Zod, regras de containers, disco e sinal (funções puras com testes) e verificação de sinal agendada a cada minuto. A VPS Oracle está cadastrada e enviando relatórios para a produção. O token do Cloudflare fica em `/workspace/.segredos/farol.env`, fora do repositório, e o token real do agente fica em `~/.farol/agente.env` na VPS.
+- **Próximo:** acesso (chave, sessões e aparelhos), um app mínimo para registrar o celular e o push, incluindo a regra de manutenção.
 
 ## Pendências
 
