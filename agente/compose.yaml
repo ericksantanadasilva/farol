@@ -14,8 +14,12 @@ services:
     image: farol-agente:dev
     environment:
       FAROL_DOCKER_URL: http://proxy:2375
+      FAROL_API_URL: https://farol-api.ericksantana.workers.dev
+    env_file:
+      - ${HOME}/.farol/agente.env
     networks:
       - docker-leitura
+      - saida
     depends_on:
       - proxy
     restart: unless-stopped
@@ -23,3 +27,4 @@ services:
 networks:
   docker-leitura:
     internal: true
+  saida: {}
