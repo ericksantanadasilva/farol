@@ -8,12 +8,15 @@ import { aplicarPlano, carregarEstado } from './agente/repositorio';
 import { processarRelatorio } from './regras/processar';
 import { gerarId } from './seguranca/tokens';
 import { verificarSinais } from './agendado/sinal';
+import { sessoes } from './acesso/sessoes';
 
 const app = new Hono<AppEnv>();
 
 app.get('/health', (c) => {
   return c.json({ status: 'ok' });
 });
+
+app.route('/sessoes', sessoes);
 
 app.post(
   '/agente/relatorios',
