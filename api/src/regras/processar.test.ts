@@ -11,12 +11,13 @@ function depoisDe(minutos: number): Date {
 function relatorio(
   containers: Relatorio['containers'],
   coletaDockerOk = true,
+  discoPercentual: number | null = null,
 ): Relatorio {
   return {
     versaoContrato: 1,
     coletadoEm: inicio,
     coletaDockerOk,
-    servidor: { cpuPercentual: 10, ramPercentual: 20, discoPercentual: 30 },
+    servidor: { cpuPercentual: 10, ramPercentual: 20, discoPercentual },
     containers,
   };
 }
@@ -35,7 +36,11 @@ function geradorDeIds() {
   return () => `novo-${++contador}`;
 }
 
-const vazio: EstadoFonte = { recursos: [], incidentesAbertos: [] };
+const vazio: EstadoFonte = {
+  recursos: [],
+  incidentesAbertos: [],
+  limitesDisco: { aviso: 80, critico: 90 },
+};
 
 function comN8n(problemaDesde: string | null, arquivado = false): EstadoFonte {
   return {
@@ -43,6 +48,7 @@ function comN8n(problemaDesde: string | null, arquivado = false): EstadoFonte {
       { id: 'r1', tipo: 'container', nome: 'n8n', problemaDesde, arquivado },
     ],
     incidentesAbertos: [],
+    limitesDisco: { aviso: 80, critico: 90 },
   };
 }
 
@@ -131,5 +137,67 @@ describe('processarRelatorio: containers', () => {
       expect.objectContaining({ id: 'r1', estado: 'sem_informacao' }),
     ]);
     expect(plano.abrir).toEqual([]);
+  });
+});
+
+describe('processarRelatorio: disco e sinal', () => {
+  it('cria o disco e abre o aviso acima de 80%', () => {
+    const plano = processarRelatorio(
+      vazio,
+      relatorio([], true, 82),
+      depoisDe(0),
+      geradorDeIds(),
+    );
+    expect(plano.recursos).toEqual([
+      expect.objectContaining({
+        id: 'novo-1',
+        tipo: 'disco',
+        nome: 'raiz',
+        estado: 'aviso',
+      }),
+    ]);
+    expect(plano.abrir).toEqual([
+      { recursoId: 'novo-1', motivo: 'disco_aviso', gravidade: 'aviso' },
+    ]);
+  });
+
+  it('resolve o aviso de disco abaixo de 75%', () => {
+    const estado: EstadoFonte = {
+      ...vazio,
+      recursos: [
+        {
+          id: 'd1',
+          tipo: 'disco',
+          nome: 'raiz',
+          problemaDesde: inicio,
+          arquivado: false,
+        },
+      ],
+      incidentesAbertos: [{ id: 'i1', recursoId: 'd1', motivo: 'disco_aviso' }],
+    };
+    const plano = processarRelatorio(
+      estado,
+      relatorio([], true, 70),
+      depoisDe(30),
+      geradorDeIds(),
+    );
+    expect(plano.resolver).toEqual(['i1']);
+    expect(plano.recursos[0]).toEqual(
+      expect.objectContaining({ estado: 'ok', problemaDesde: null }),
+    );
+  });
+
+  it('resolve o incidente de sem sinal quando chega um relatório', () => {
+    const estado: EstadoFonte = {
+      ...vazio,
+      incidentesAbertos: [{ id: 'i9', recursoId: null, motivo: 'sem_sinal' }],
+    };
+    const plano = processarRelatorio(
+      estado,
+      relatorio([]),
+      depoisDe(0),
+      geradorDeIds(),
+    );
+    expect(plano.resolver).toEqual(['i9']);
   });
 });
