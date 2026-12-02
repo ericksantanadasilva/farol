@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Farol",
+    "slug": "farol",
+    "owner": "es-labs",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "br.dev.ericksantana.farol"
+    },
+    "android": {
+      "package": "br.dev.ericksantana.farol",
+      "adaptiveIcon": {
+        "backgroundColor": "#170B24",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
