@@ -4,6 +4,9 @@ import type { AppEnv } from './tipos';
 import { bodyLimit } from 'hono/body-limit';
 import { zValidator } from '@hono/zod-validator';
 import { relatorioSchema } from './agente/contrato';
+import { aplicarPlano, carregarEstado } from './agente/repositorio';
+import { processarRelatorio } from './regras/processar';
+import { gerarId } from './seguranca/tokens';
 
 const app = new Hono<AppEnv>();
 
@@ -16,11 +19,18 @@ app.post(
   autenticarAgente,
   bodyLimit({ maxSize: 100 * 1024 }),
   zValidator('json', relatorioSchema),
-  (c) => {
+  async (c) => {
     const fonte = c.get('fonte');
     const relatorio = c.req.valid('json');
+    const agora = new Date();
+
+    const estado = await carregarEstado(c.env.DB, fonte.id);
+    const plano = processarRelatorio(estado, relatorio, agora, gerarId);
+    await aplicarPlano(c.env.DB, fonte.id, relatorio, plano, agora, gerarId);
+
     console.log(
-      `Relatório de ${fonte.nome}: ${relatorio.containers.length} containers`,
+      `${fonte.nome}: ${plano.recursos.length} recursos, ` +
+        `${plano.abrir.length} incidentes abertos, ${plano.resolver.length} resolvidos`,
     );
     return c.body(null, 204);
   },
