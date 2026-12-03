@@ -10,10 +10,14 @@ export interface EnvioPush {
 
 interface TicketExpo {
   status: 'ok' | 'error';
+  message?: string;
   details?: { error?: string };
 }
 
-export async function enviarPushes(envios: EnvioPush[]): Promise<string[]> {
+export async function enviarPushes(
+  envios: EnvioPush[],
+  tokenExpo: string,
+): Promise<string[]> {
   const invalidos: string[] = [];
 
   for (let inicio = 0; inicio < envios.length; inicio += TAMANHO_LOTE) {
@@ -24,6 +28,7 @@ export async function enviarPushes(envios: EnvioPush[]): Promise<string[]> {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        Authorization: `Bearer ${tokenExpo}`,
       },
       body: JSON.stringify(
         lote.map((envio) => ({
@@ -38,15 +43,19 @@ export async function enviarPushes(envios: EnvioPush[]): Promise<string[]> {
     });
 
     if (!resposta.ok) {
-      throw new Error(`O serviço de push respondeu ${resposta.status}`);
+      const detalhe = await resposta.text();
+      throw new Error(
+        `O serviço de push respondeu ${resposta.status}: ${detalhe.slice(0, 300)}`,
+      );
     }
 
     const { data } = (await resposta.json()) as { data: TicketExpo[] };
     data.forEach((ticket, indice) => {
-      if (
-        ticket.status === 'error' &&
-        ticket.details?.error === 'DeviceNotRegistered'
-      ) {
+      if (ticket.status !== 'error') {
+        return;
+      }
+      console.error('A Expo recusou um push:', JSON.stringify(ticket));
+      if (ticket.details?.error === 'DeviceNotRegistered') {
         invalidos.push(lote[indice].token);
       }
     });

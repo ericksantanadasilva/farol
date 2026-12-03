@@ -14,7 +14,11 @@ interface LinhaAparelho {
   token_push: string;
 }
 
-export async function notificar(db: D1Database, agora: Date): Promise<void> {
+export async function notificar(
+  db: D1Database,
+  agora: Date,
+  tokenExpo: string,
+): Promise<void> {
   const quando = agora.toISOString();
 
   const [pendentes, aparelhos] = await Promise.all([
@@ -58,7 +62,8 @@ export async function notificar(db: D1Database, agora: Date): Promise<void> {
     mensagens.map((mensagem) => ({ token: aparelho.token_push, mensagem })),
   );
 
-  const invalidos = envios.length > 0 ? await enviarPushes(envios) : [];
+  const invalidos =
+    envios.length > 0 ? await enviarPushes(envios, tokenExpo) : [];
 
   const comandos = pendentes.results.map((p) =>
     p.tipo === 'abertura'

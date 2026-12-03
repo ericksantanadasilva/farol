@@ -19,7 +19,7 @@ describe('enviarPushes', () => {
     const fetchFalso = vi.fn();
     vi.stubGlobal('fetch', fetchFalso);
 
-    expect(await enviarPushes([])).toEqual([]);
+    expect(await enviarPushes([], 'token-de-teste')).toEqual([]);
     expect(fetchFalso).not.toHaveBeenCalled();
   });
 
@@ -29,7 +29,10 @@ describe('enviarPushes', () => {
     );
     vi.stubGlobal('fetch', fetchFalso);
 
-    await enviarPushes([{ token: 'ExponentPushToken[a]', mensagem }]);
+    await enviarPushes(
+      [{ token: 'ExponentPushToken[a]', mensagem }],
+      'token-de-teste',
+    );
 
     const [, opcoes] = fetchFalso.mock.calls[0];
     const corpo = JSON.parse(String(opcoes.body));
@@ -43,6 +46,9 @@ describe('enviarPushes', () => {
         sound: 'default',
       },
     ]);
+    expect(opcoes.headers).toEqual(
+      expect.objectContaining({ Authorization: 'Bearer token-de-teste' }),
+    );
   });
 
   it('devolve os tokens que não estão mais registrados', async () => {
@@ -56,10 +62,13 @@ describe('enviarPushes', () => {
       ),
     );
 
-    const invalidos = await enviarPushes([
-      { token: 'ExponentPushToken[a]', mensagem },
-      { token: 'ExponentPushToken[b]', mensagem },
-    ]);
+    const invalidos = await enviarPushes(
+      [
+        { token: 'ExponentPushToken[a]', mensagem },
+        { token: 'ExponentPushToken[b]', mensagem },
+      ],
+      'token-de-teste',
+    );
 
     expect(invalidos).toEqual(['ExponentPushToken[b]']);
   });

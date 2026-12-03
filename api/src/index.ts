@@ -51,7 +51,7 @@ export default {
       (async () => {
         const agora = new Date();
         await verificarSinais(env.DB, agora, gerarId);
-        await notificar(env.DB, agora);
+        await notificar(env.DB, agora, env.EXPO_ACCESS_TOKEN);
       })(),
     );
   },
