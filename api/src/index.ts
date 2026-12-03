@@ -10,6 +10,7 @@ import { gerarId } from './seguranca/tokens';
 import { verificarSinais } from './agendado/sinal';
 import { sessoes } from './acesso/sessoes';
 import { aparelhos } from './acesso/aparelhos';
+import { notificar } from './agendado/notificar';
 
 const app = new Hono<AppEnv>();
 
@@ -46,6 +47,12 @@ app.post(
 export default {
   fetch: app.fetch,
   async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(verificarSinais(env.DB, new Date(), gerarId));
+    ctx.waitUntil(
+      (async () => {
+        const agora = new Date();
+        await verificarSinais(env.DB, agora, gerarId);
+        await notificar(env.DB, agora);
+      })(),
+    );
   },
 } satisfies ExportedHandler<Env>;
