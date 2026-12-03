@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../tipos';
 import { autenticarAparelho } from './autenticar';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
 
 interface LinhaAparelho {
   id: string;
@@ -30,6 +32,30 @@ aparelhos.get('/', async (c) => {
       atual: a.id === atual.id,
     })),
   );
+});
+
+const pushSchema = z.object({
+  tokenPush: z
+    .string()
+    .max(200)
+    .regex(/^Expo(nent)?PushToken\[.+\]$/),
+});
+
+aparelhos.put('/atual/push', zValidator('json', pushSchema), async (c) => {
+  const aparelho = c.get('aparelho');
+  const { tokenPush } = c.req.valid('json');
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      'UPDATE aparelhos SET token_push = NULL WHERE token_push = ? AND id != ?',
+    ).bind(tokenPush, aparelho.id),
+    c.env.DB.prepare('UPDATE aparelhos SET token_push = ? WHERE id = ?').bind(
+      tokenPush,
+      aparelho.id,
+    ),
+  ]);
+
+  return c.body(null, 204);
 });
 
 aparelhos.delete('/:id', async (c) => {
