@@ -210,10 +210,17 @@ Cada etapa termina com um teste e pelo menos um commit.
 - **02/12/2026 — acesso, app e push:** chave de acesso (hash no secret `HASH_CHAVE_ACESSO`), sessões e aparelhos com revogação, rota do token de push. App Expo mínimo (`app/`, projeto `@es-labs/farol`, Android `br.dev.ericksantana.farol`) no mesmo projeto Firebase do Finance.ai e com a mesma chave do FCM V1: autoriza o aparelho e registra o push. A tarefa agendada avisa aberturas e recuperações, resume vários alertas numa mensagem e respeita a manutenção. Com a segurança reforçada de push da es-labs, a API usa o robô `farol-api-push` (Viewer), no secret `EXPO_ACCESS_TOKEN`. O primeiro alerta real chegou em 02/12/2026.
 - **03/12/2026 — verificação HTTP:** sites testados a cada minuto pela tarefa agendada, em paralelo. Só HTTPS e nomes de domínio, sem IP, `localhost` ou usuário e senha na URL, conferidos também a cada redirecionamento (até 3). Sucesso = 2xx (opção A: códigos aceitos configuráveis ficam para depois, se precisar). Portfólio e Finance.ai cadastrados em produção.
 - **03/12/2026 — rotas do app:** `GET /status`, `GET /fontes/:id`, `GET /incidentes` (paginação por cursor com data e ID), `POST /fontes` (VPS devolve o token uma vez; site é validado e testado na hora), `PATCH /fontes/:id` (nome, ambiente, manutenção de até 7 dias, arquivar), `POST /fontes/:id/token`, `PATCH /recursos/:id` (arquivar ou reativar) e `GET`/`PATCH /ajustes`. Arquivar encerra os incidentes abertos em silêncio.
+- App testado no aparelho (build de desenvolvimento): Mapa, Detalhe, Histórico e Ajustes funcionando; arquivar container testado com o mc-server
+- Corrigido o ID da VPS Oracle no banco (tinha uma quebra de linha no final)
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
-**Próximo:** telas do app no estilo HUD (etapa 11). Pendências: teclado tampando os campos no app e limite de tentativas no login.
+**Próximo:** telas do app no estilo HUD (etapa 11).
+
+1. Telas de Nova fonte e Instalar agente (POST /fontes, mostrar o token uma única vez)
+2. Bloqueio com biometria/PIN (expo-local-authentication)
+3. Tela de acesso no estilo HUD, corrigindo o teclado, e teste do Sair
+4. Ajustes visuais: "desde há", nomes longos com reticências, barra de abas
 
 ## Pendências
 
