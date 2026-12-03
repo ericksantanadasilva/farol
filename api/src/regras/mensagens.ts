@@ -17,6 +17,7 @@ const DESCRICOES: Record<string, string> = {
   disco_aviso: 'disco acima do limite de aviso',
   disco_critico: 'disco acima do limite crítico',
   sem_sinal: 'VPS sem sinal',
+  http_falha: 'site sem resposta',
 };
 
 function descrever(motivo: string): string {
