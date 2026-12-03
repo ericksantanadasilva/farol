@@ -17,6 +17,7 @@ import { fontes } from './app/fontes';
 import { incidentes } from './app/incidentes';
 import { ajustes } from './app/ajustes';
 import { recursos } from './app/recursos';
+import { limparHistorico } from './agendado/limpar';
 
 const app = new Hono<AppEnv>();
 
@@ -69,6 +70,7 @@ export default {
         await verificarSinais(env.DB, agora, gerarId);
         await verificarSites(env.DB, agora, gerarId);
         await notificar(env.DB, agora, env.EXPO_ACCESS_TOKEN);
+        await limparHistorico(env.DB, agora);
       })(),
     );
   },
