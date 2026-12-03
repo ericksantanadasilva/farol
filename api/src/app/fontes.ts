@@ -2,6 +2,12 @@ import { Hono } from 'hono';
 import { autenticarAparelho } from '../acesso/autenticar';
 import type { AppEnv } from '../tipos';
 import { lerDetalhes } from './detalhes';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
+import { validarDestino } from '../http/destino';
+import { testarUrl } from '../http/testar';
+import { respostaOk } from '../regras/http';
+import { gerarId, gerarToken, hashToken } from '../seguranca/tokens';
 
 interface LinhaFonteDetalhe {
   id: string;
@@ -114,4 +120,58 @@ fontes.get('/:id', async (c) => {
       abertoEm: i.aberto_em,
     })),
   });
+});
+
+const nome = z.string().trim().min(1).max(60);
+const ambiente = z.enum(['laboratorio', 'producao']).default('laboratorio');
+
+const novaFonteSchema = z.discriminatedUnion('tipo', [
+  z.object({ tipo: z.literal('vps'), nome, ambiente }),
+  z.object({
+    tipo: z.literal('http'),
+    nome,
+    ambiente,
+    url: z.string().trim().max(500),
+  }),
+]);
+
+fontes.post('/', zValidator('json', novaFonteSchema), async (c) => {
+  const dados = c.req.valid('json');
+  const id = gerarId();
+  const agora = new Date().toISOString();
+
+  if (dados.tipo === 'vps') {
+    const token = gerarToken();
+    await c.env.DB.prepare(
+      `INSERT INTO fontes (id, nome, tipo, ambiente, hash_token_agente, criada_em)
+       VALUES (?, ?, 'vps', ?, ?, ?)`,
+    )
+      .bind(id, dados.nome, dados.ambiente, await hashToken(token), agora)
+      .run();
+
+    return c.json({ id, tipo: 'vps', nome: dados.nome, token }, 201);
+  }
+
+  const erroDestino = validarDestino(dados.url);
+  if (erroDestino) {
+    return c.json({ erro: erroDestino }, 400);
+  }
+
+  const teste = await testarUrl(dados.url);
+  await c.env.DB.prepare(
+    `INSERT INTO fontes (id, nome, tipo, ambiente, url, criada_em)
+     VALUES (?, ?, 'http', ?, ?, ?)`,
+  )
+    .bind(id, dados.nome, dados.ambiente, dados.url, agora)
+    .run();
+
+  return c.json(
+    {
+      id,
+      tipo: 'http',
+      nome: dados.nome,
+      teste: { ...teste, ok: respostaOk(teste.status) },
+    },
+    201,
+  );
 });
