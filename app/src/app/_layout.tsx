@@ -1,0 +1,70 @@
+import { Barlow_500Medium, Barlow_700Bold } from '@expo-google-fonts/barlow';
+import {
+  BarlowCondensed_600SemiBold,
+  BarlowCondensed_800ExtraBold_Italic,
+} from '@expo-google-fonts/barlow-condensed';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { clienteQuery } from '../consulta';
+import { cores } from '../estilos';
+import { SessaoProvider, useSessao } from '../SessaoContexto';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+function Rotas() {
+  const { sessao, carregando } = useSessao();
+
+  if (carregando) {
+    return null;
+  }
+
+  return (
+    <>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: cores.fundo },
+        }}
+      >
+        <Stack.Protected guard={sessao !== null}>
+          <Stack.Screen name="(abas)" />
+        </Stack.Protected>
+        <Stack.Protected guard={sessao === null}>
+          <Stack.Screen name="acesso" />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+}
+
+export default function Layout() {
+  const [fontesCarregadas] = useFonts({
+    Barlow_500Medium,
+    Barlow_700Bold,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_800ExtraBold_Italic,
+  });
+
+  if (!fontesCarregadas) {
+    return null;
+  }
+
+  return (
+    <QueryClientProvider client={clienteQuery}>
+      <SessaoProvider>
+        <Rotas />
+      </SessaoProvider>
+    </QueryClientProvider>
+  );
+}

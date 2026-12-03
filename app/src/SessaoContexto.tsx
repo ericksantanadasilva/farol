@@ -1,32 +1,29 @@
-import * as Notifications from 'expo-notifications';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   criarSessao,
   encerrarSessao,
   normalizarUrl,
   registrarPush,
-} from './src/api';
-import { cores, estilos } from './src/estilos';
-import { obterTokenPush } from './src/push';
-import {
-  apagarSessao,
-  lerSessao,
-  salvarSessao,
-  type Sessao,
-} from './src/sessao';
-import { TelaAcesso } from './src/telaAcesso';
-import { TelaConectado } from './src/TelaConectado';
+} from './api';
+import { obterTokenPush } from './push';
+import { apagarSessao, lerSessao, salvarSessao, type Sessao } from './sessao';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+interface ValorSessao {
+  sessao: Sessao | null;
+  carregando: boolean;
+  pushAtivo: boolean | null;
+  entrar: (apiUrl: string, chave: string, nome: string) => Promise<void>;
+  sair: () => Promise<void>;
+}
+
+const Contexto = createContext<ValorSessao | null>(null);
 
 async function ativarPush(sessao: Sessao): Promise<boolean> {
   const tokenPush = await obterTokenPush();
@@ -37,7 +34,8 @@ async function ativarPush(sessao: Sessao): Promise<boolean> {
   return true;
 }
 
-export default function App() {
+export function SessaoProvider({ children }: { children: ReactNode }) {
+  const clienteQuery = useQueryClient();
   const [carregando, setCarregando] = useState(true);
   const [sessao, setSessao] = useState<Sessao | null>(null);
   const [pushAtivo, setPushAtivo] = useState<boolean | null>(null);
@@ -71,29 +69,21 @@ export default function App() {
       await encerrarSessao(sessao).catch(() => {});
     }
     await apagarSessao();
+    clienteQuery.clear();
     setSessao(null);
   }
 
-  if (carregando) {
-    return (
-      <View style={estilos.tela}>
-        <ActivityIndicator color={cores.texto} />
-      </View>
-    );
-  }
-
   return (
-    <>
-      <StatusBar style="light" />
-      {sessao ? (
-        <TelaConectado
-          apiUrl={sessao.apiUrl}
-          pushAtivo={pushAtivo}
-          onSair={sair}
-        />
-      ) : (
-        <TelaAcesso onEntrar={entrar} />
-      )}
-    </>
+    <Contexto.Provider value={{ sessao, carregando, pushAtivo, entrar, sair }}>
+      {children}
+    </Contexto.Provider>
   );
+}
+
+export function useSessao(): ValorSessao {
+  const valor = useContext(Contexto);
+  if (!valor) {
+    throw new Error('useSessao precisa estar dentro do SessaoProvider');
+  }
+  return valor;
 }
