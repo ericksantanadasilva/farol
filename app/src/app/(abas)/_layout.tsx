@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { cores } from '../../estilos';
+import { cores, fontes } from '../../estilos';
 
 export default function LayoutAbas() {
   return (
@@ -12,11 +12,14 @@ export default function LayoutAbas() {
         },
         tabBarActiveTintColor: cores.texto,
         tabBarInactiveTintColor: cores.textoFraco,
+        tabBarIconStyle: { display: 'none' },
+        tabBarLabelStyle: { fontFamily: fontes.hud, fontSize: 17 },
+        tabBarItemStyle: { justifyContent: 'center' },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Mapa' }} />
-      <Tabs.Screen name="historico" options={{ title: 'Histórico' }} />
-      <Tabs.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+      <Tabs.Screen name="index" options={{ title: 'MAPA' }} />
+      <Tabs.Screen name="historico" options={{ title: 'HISTÓRICO' }} />
+      <Tabs.Screen name="ajustes" options={{ title: 'AJUSTES' }} />
     </Tabs>
   );
 }

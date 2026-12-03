@@ -78,7 +78,14 @@ export async function buscar<T>(sessao: Sessao, caminho: string): Promise<T> {
     headers: { Authorization: `Bearer ${sessao.token}` },
   });
   if (!resposta.ok) {
-    throw new ErroApi(resposta.status, `A API respondeu ${resposta.status}`);
+    let mensagem = `A API respondeu ${resposta.status}`;
+    try {
+      const dados = (await resposta.json()) as { erro?: string };
+      if (dados.erro) {
+        mensagem = dados.erro;
+      }
+    } catch {}
+    throw new ErroApi(resposta.status, mensagem);
   }
   return (await resposta.json()) as T;
 }

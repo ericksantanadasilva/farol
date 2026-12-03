@@ -85,7 +85,7 @@ function LinhaRecurso({ recurso, onAlternar }: PropsLinha) {
 
 export default function Fonte() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, isPending } = useConsulta<DetalheFonte>(
+  const { data, isPending, isError, error } = useConsulta<DetalheFonte>(
     ['fonte', id],
     `/fontes/${id}`,
   );
@@ -153,6 +153,18 @@ export default function Fonte() {
 
       {isPending && (
         <ActivityIndicator color={cores.texto} style={{ flex: 1 }} />
+      )}
+
+      {isError && (
+        <Text
+          style={{
+            color: cores.critico,
+            fontFamily: fontes.texto,
+            fontSize: 15,
+          }}
+        >
+          Não foi possível carregar: {error.message}
+        </Text>
       )}
 
       {data && (
