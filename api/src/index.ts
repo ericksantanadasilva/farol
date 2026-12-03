@@ -14,6 +14,7 @@ import { notificar } from './agendado/notificar';
 import { verificarSites } from './agendado/sites';
 import { status } from './app/status';
 import { fontes } from './app/fontes';
+import { incidentes } from './app/incidentes';
 
 const app = new Hono<AppEnv>();
 
@@ -28,6 +29,8 @@ app.route('/aparelhos', aparelhos);
 app.route('/status', status);
 
 app.route('/fontes', fontes);
+
+app.route('/incidentes', incidentes);
 
 app.post(
   '/agente/relatorios',
