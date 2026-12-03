@@ -1,10 +1,19 @@
-import { Text, View } from 'react-native';
-import { estilos } from '../../estilos';
+import { Text } from 'react-native';
+import { TelaHud } from '../../hud/TelaHud';
+import { cores, fontes } from '../../estilos';
 
 export default function Mapa() {
   return (
-    <View style={estilos.tela}>
-      <Text style={estilos.titulo}>MAPA</Text>
-    </View>
+    <TelaHud>
+      <Text
+        style={{
+          color: cores.texto,
+          fontFamily: fontes.hudTitulo,
+          fontSize: 40,
+        }}
+      >
+        FAROL
+      </Text>
+    </TelaHud>
   );
 }
