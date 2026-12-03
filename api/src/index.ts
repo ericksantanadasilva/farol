@@ -15,6 +15,8 @@ import { verificarSites } from './agendado/sites';
 import { status } from './app/status';
 import { fontes } from './app/fontes';
 import { incidentes } from './app/incidentes';
+import { ajustes } from './app/ajustes';
+import { recursos } from './app/recursos';
 
 const app = new Hono<AppEnv>();
 
@@ -31,6 +33,10 @@ app.route('/status', status);
 app.route('/fontes', fontes);
 
 app.route('/incidentes', incidentes);
+
+app.route('/recursos', recursos);
+
+app.route('/ajustes', ajustes);
 
 app.post(
   '/agente/relatorios',
