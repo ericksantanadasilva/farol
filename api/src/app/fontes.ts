@@ -1,0 +1,117 @@
+import { Hono } from 'hono';
+import { autenticarAparelho } from '../acesso/autenticar';
+import type { AppEnv } from '../tipos';
+import { lerDetalhes } from './detalhes';
+
+interface LinhaFonteDetalhe {
+  id: string;
+  nome: string;
+  tipo: 'vps' | 'http';
+  ambiente: 'laboratorio' | 'producao';
+  url: string | null;
+  ultimo_sinal_em: string | null;
+  cpu_percentual: number | null;
+  ram_percentual: number | null;
+  manutencao_ate: string | null;
+  criada_em: string;
+}
+
+interface LinhaRecurso {
+  id: string;
+  tipo: string;
+  nome: string;
+  estado: string;
+  detalhes: string | null;
+  problema_desde: string | null;
+  atualizado_em: string;
+  arquivado_em: string | null;
+}
+
+interface LinhaIncidente {
+  id: string;
+  recurso_id: string | null;
+  motivo: string;
+  gravidade: string;
+  aberto_em: string;
+}
+
+export const fontes = new Hono<AppEnv>();
+
+fontes.use('*', autenticarAparelho);
+
+fontes.get('/:id', async (c) => {
+  const id = c.req.param('id');
+  const db = c.env.DB;
+
+  const fonte = await db
+    .prepare(
+      `SELECT id, nome, tipo, ambiente, url, ultimo_sinal_em, cpu_percentual,
+         ram_percentual, manutencao_ate, criada_em
+       FROM fontes WHERE id = ? AND arquivada_em IS NULL`,
+    )
+    .bind(id)
+    .first<LinhaFonteDetalhe>();
+
+  if (!fonte) {
+    return c.json({ erro: 'fonte não encontrada' }, 404);
+  }
+
+  const [recursos, incidentes] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, tipo, nome, estado, detalhes, problema_desde, atualizado_em, arquivado_em
+         FROM recursos WHERE fonte_id = ?
+         ORDER BY arquivado_em IS NOT NULL,
+           CASE estado
+             WHEN 'critico' THEN 0 WHEN 'ausente' THEN 1 WHEN 'aviso' THEN 2
+             WHEN 'sem_informacao' THEN 3 ELSE 4
+           END,
+           nome`,
+      )
+      .bind(id)
+      .all<LinhaRecurso>(),
+    db
+      .prepare(
+        `SELECT id, recurso_id, motivo, gravidade, aberto_em FROM incidentes
+         WHERE fonte_id = ? AND resolvido_em IS NULL
+         ORDER BY aberto_em DESC`,
+      )
+      .bind(id)
+      .all<LinhaIncidente>(),
+  ]);
+
+  return c.json({
+    fonte: {
+      id: fonte.id,
+      nome: fonte.nome,
+      tipo: fonte.tipo,
+      ambiente: fonte.ambiente,
+      url: fonte.url,
+      ultimoSinalEm: fonte.ultimo_sinal_em,
+      cpuPercentual: fonte.cpu_percentual,
+      ramPercentual: fonte.ram_percentual,
+      manutencaoAte: fonte.manutencao_ate,
+      emManutencao:
+        fonte.manutencao_ate !== null &&
+        new Date(fonte.manutencao_ate) > new Date(),
+      criadaEm: fonte.criada_em,
+    },
+    recursos: recursos.results.map((r) => ({
+      id: r.id,
+      tipo: r.tipo,
+      nome: r.nome,
+      estado: r.estado,
+      detalhes: lerDetalhes(r.detalhes),
+      problemaDesde: r.problema_desde,
+      atualizadoEm: r.atualizado_em,
+      arquivado: r.arquivado_em !== null,
+    })),
+    incidentesAbertos: incidentes.results.map((i) => ({
+      id: i.id,
+      recursoId: i.recurso_id,
+      motivo: i.motivo,
+      gravidade: i.gravidade,
+      abertoEm: i.aberto_em,
+    })),
+  });
+});

@@ -13,6 +13,7 @@ import { aparelhos } from './acesso/aparelhos';
 import { notificar } from './agendado/notificar';
 import { verificarSites } from './agendado/sites';
 import { status } from './app/status';
+import { fontes } from './app/fontes';
 
 const app = new Hono<AppEnv>();
 
@@ -25,6 +26,8 @@ app.route('/sessoes', sessoes);
 app.route('/aparelhos', aparelhos);
 
 app.route('/status', status);
+
+app.route('/fontes', fontes);
 
 app.post(
   '/agente/relatorios',
