@@ -1,12 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   Text,
   View,
 } from 'react-native';
-import { useConsulta } from '../../consulta';
+import { enviar } from '../../api';
+import { useAcao, useConsulta } from '../../consulta';
 import { cores, fontes } from '../../estilos';
 import { Barra } from '../../hud/Barra';
 import { TelaHud } from '../../hud/TelaHud';
@@ -14,7 +16,12 @@ import { descreverRecurso, rotuloEstado } from '../../recursos';
 import { tempoRelativo } from '../../tempo';
 import type { DetalheFonte, RecursoDetalhe } from '../../tipos';
 
-function LinhaRecurso({ recurso }: { recurso: RecursoDetalhe }) {
+interface PropsLinha {
+  recurso: RecursoDetalhe;
+  onAlternar: () => void;
+}
+
+function LinhaRecurso({ recurso, onAlternar }: PropsLinha) {
   const { texto, cor } = rotuloEstado(recurso);
   return (
     <View
@@ -25,6 +32,7 @@ function LinhaRecurso({ recurso }: { recurso: RecursoDetalhe }) {
         padding: 10,
         borderRadius: 6,
         backgroundColor: cores.painel,
+        opacity: recurso.arquivado ? 0.6 : 1,
       }}
     >
       <View
@@ -53,9 +61,24 @@ function LinhaRecurso({ recurso }: { recurso: RecursoDetalhe }) {
             : ''}
         </Text>
       </View>
-      <Text style={{ color: cor, fontFamily: fontes.hud, fontSize: 16 }}>
-        {texto}
-      </Text>
+      <View style={{ alignItems: 'flex-end', gap: 4 }}>
+        {!recurso.arquivado && (
+          <Text style={{ color: cor, fontFamily: fontes.hud, fontSize: 16 }}>
+            {texto}
+          </Text>
+        )}
+        <Pressable onPress={onAlternar} hitSlop={10}>
+          <Text
+            style={{
+              color: cores.textoFraco,
+              fontFamily: fontes.texto,
+              fontSize: 12,
+            }}
+          >
+            {recurso.arquivado ? 'Reativar' : 'Arquivar'}
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -66,6 +89,51 @@ export default function Fonte() {
     ['fonte', id],
     `/fontes/${id}`,
   );
+
+  const atualizar = [['fonte', id], ['status']];
+
+  const pausar = useAcao<string | null>(
+    (sessao, ate) =>
+      enviar(sessao, 'PATCH', `/fontes/${id}`, { manutencaoAte: ate }),
+    atualizar,
+  );
+
+  const alternarRecurso = useAcao<RecursoDetalhe>(
+    (sessao, recurso) =>
+      enviar(sessao, 'PATCH', `/recursos/${recurso.id}`, {
+        arquivado: !recurso.arquivado,
+      }),
+    atualizar,
+  );
+
+  function mostrarErro(erro: Error) {
+    Alert.alert('Não deu certo', erro.message);
+  }
+
+  function confirmarAlternancia(recurso: RecursoDetalhe) {
+    const acao = recurso.arquivado ? 'Reativar' : 'Arquivar';
+    const explicacao = recurso.arquivado
+      ? 'Ele volta a ser vigiado no próximo relatório.'
+      : 'Ele deixa de ser vigiado, e os alertas abertos dele são encerrados sem aviso.';
+    Alert.alert(`${acao} ${recurso.nome}?`, explicacao, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: acao,
+        style: recurso.arquivado ? 'default' : 'destructive',
+        onPress: () =>
+          alternarRecurso.mutate(recurso, { onError: mostrarErro }),
+      },
+    ]);
+  }
+
+  function alternarManutencao() {
+    if (data?.fonte.emManutencao) {
+      pausar.mutate(null, { onError: mostrarErro });
+      return;
+    }
+    const umaHora = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    pausar.mutate(umaHora, { onError: mostrarErro });
+  }
 
   const ativos = data?.recursos.filter((r) => !r.arquivado) ?? [];
   const arquivados = data?.recursos.filter((r) => r.arquivado) ?? [];
@@ -158,7 +226,11 @@ export default function Fonte() {
             RECURSOS · {data.incidentesAbertos.length} ALERTAS ABERTOS
           </Text>
           {ativos.map((r) => (
-            <LinhaRecurso key={r.id} recurso={r} />
+            <LinhaRecurso
+              key={r.id}
+              recurso={r}
+              onAlternar={() => confirmarAlternancia(r)}
+            />
           ))}
 
           {arquivados.length > 0 && (
@@ -173,10 +245,41 @@ export default function Fonte() {
                 ARQUIVADOS
               </Text>
               {arquivados.map((r) => (
-                <LinhaRecurso key={r.id} recurso={r} />
+                <LinhaRecurso
+                  key={r.id}
+                  recurso={r}
+                  onAlternar={() => confirmarAlternancia(r)}
+                />
               ))}
             </>
           )}
+          <Pressable
+            onPress={alternarManutencao}
+            disabled={pausar.isPending}
+            style={{
+              minHeight: 48,
+              marginTop: 8,
+              borderRadius: 6,
+              borderWidth: 2,
+              borderColor: cores.texto,
+              backgroundColor: 'rgba(0, 0, 0, 0.55)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pausar.isPending ? 0.5 : 1,
+            }}
+          >
+            <Text
+              style={{
+                color: cores.texto,
+                fontFamily: fontes.hud,
+                fontSize: 18,
+              }}
+            >
+              {data.fonte.emManutencao
+                ? 'ENCERRAR MANUTENÇÃO'
+                : 'PAUSAR ALERTAS POR 1 H'}
+            </Text>
+          </Pressable>
         </ScrollView>
       )}
     </TelaHud>

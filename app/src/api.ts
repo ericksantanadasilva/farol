@@ -82,3 +82,38 @@ export async function buscar<T>(sessao: Sessao, caminho: string): Promise<T> {
   }
   return (await resposta.json()) as T;
 }
+
+type Metodo = 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+
+export async function enviar<T = null>(
+  sessao: Sessao,
+  metodo: Metodo,
+  caminho: string,
+  corpo?: unknown,
+): Promise<T> {
+  const comCorpo = corpo !== undefined;
+  const resposta = await requisitar(`${sessao.apiUrl}${caminho}`, {
+    method: metodo,
+    headers: {
+      Authorization: `Bearer ${sessao.token}`,
+      ...(comCorpo ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: comCorpo ? JSON.stringify(corpo) : undefined,
+  });
+
+  if (!resposta.ok) {
+    let mensagem = `A API respondeu ${resposta.status}`;
+    try {
+      const dados = (await resposta.json()) as { erro?: string };
+      if (dados.erro) {
+        mensagem = dados.erro;
+      }
+    } catch {}
+    throw new ErroApi(resposta.status, mensagem);
+  }
+
+  if (resposta.status === 204) {
+    return null as T;
+  }
+  return (await resposta.json()) as T;
+}
