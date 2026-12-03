@@ -63,3 +63,22 @@ export async function encerrarSessao(sessao: Sessao): Promise<void> {
     headers: { Authorization: `Bearer ${sessao.token}` },
   });
 }
+
+export class ErroApi extends Error {
+  status: number;
+
+  constructor(status: number, mensagem: string) {
+    super(mensagem);
+    this.status = status;
+  }
+}
+
+export async function buscar<T>(sessao: Sessao, caminho: string): Promise<T> {
+  const resposta = await requisitar(`${sessao.apiUrl}${caminho}`, {
+    headers: { Authorization: `Bearer ${sessao.token}` },
+  });
+  if (!resposta.ok) {
+    throw new ErroApi(resposta.status, `A API respondeu ${resposta.status}`);
+  }
+  return (await resposta.json()) as T;
+}

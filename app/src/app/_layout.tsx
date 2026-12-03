@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Barlow_500Medium, Barlow_700Bold } from '@expo-google-fonts/barlow';
 import {
   BarlowCondensed_600SemiBold,
@@ -8,7 +9,7 @@ import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { clienteQuery } from '../consulta';
+import { acompanharFoco, clienteQuery } from '../consulta';
 import { cores } from '../estilos';
 import { SessaoProvider, useSessao } from '../SessaoContexto';
 
@@ -49,6 +50,7 @@ function Rotas() {
 }
 
 export default function Layout() {
+  useEffect(acompanharFoco, []);
   const [fontesCarregadas] = useFonts({
     Barlow_500Medium,
     Barlow_700Bold,
