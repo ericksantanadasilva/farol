@@ -175,3 +175,82 @@ fontes.post('/', zValidator('json', novaFonteSchema), async (c) => {
     201,
   );
 });
+
+const MANUTENCAO_MAXIMA_MS = 7 * 24 * 60 * 60 * 1000;
+
+const edicaoSchema = z
+  .object({
+    nome: nome.optional(),
+    ambiente: z.enum(['laboratorio', 'producao']).optional(),
+    manutencaoAte: z.iso.datetime().nullable().optional(),
+    arquivar: z.literal(true).optional(),
+  })
+  .refine((d) => Object.keys(d).length > 0, { message: 'Nada para alterar' });
+
+fontes.patch('/:id', zValidator('json', edicaoSchema), async (c) => {
+  const id = c.req.param('id');
+  const dados = c.req.valid('json');
+  const agora = new Date();
+
+  if (dados.manutencaoAte) {
+    const fim = new Date(dados.manutencaoAte).getTime();
+    if (fim > agora.getTime() + MANUTENCAO_MAXIMA_MS) {
+      return c.json({ erro: 'A manutenção pode durar no máximo 7 dias' }, 400);
+    }
+  }
+
+  const campos: string[] = [];
+  const valores: (string | null)[] = [];
+  if (dados.nome !== undefined) {
+    campos.push('nome = ?');
+    valores.push(dados.nome);
+  }
+  if (dados.ambiente !== undefined) {
+    campos.push('ambiente = ?');
+    valores.push(dados.ambiente);
+  }
+  if (dados.manutencaoAte !== undefined) {
+    campos.push('manutencao_ate = ?');
+    valores.push(dados.manutencaoAte);
+  }
+  if (dados.arquivar) {
+    campos.push('arquivada_em = ?');
+    valores.push(agora.toISOString());
+  }
+
+  const comandos = [
+    c.env.DB.prepare(
+      `UPDATE fontes SET ${campos.join(', ')} WHERE id = ? AND arquivada_em IS NULL`,
+    ).bind(...valores, id),
+  ];
+  if (dados.arquivar) {
+    const quando = agora.toISOString();
+    comandos.push(
+      c.env.DB.prepare(
+        `UPDATE incidentes SET resolvido_em = ?, recuperacao_notificada_em = ?
+         WHERE fonte_id = ? AND resolvido_em IS NULL`,
+      ).bind(quando, quando, id),
+    );
+  }
+
+  const [resultado] = await c.env.DB.batch(comandos);
+  if (resultado.meta.changes === 0) {
+    return c.json({ erro: 'fonte não encontrada' }, 404);
+  }
+  return c.body(null, 204);
+});
+
+fontes.post('/:id/token', async (c) => {
+  const token = gerarToken();
+  const resultado = await c.env.DB.prepare(
+    `UPDATE fontes SET hash_token_agente = ?
+     WHERE id = ? AND tipo = 'vps' AND arquivada_em IS NULL`,
+  )
+    .bind(await hashToken(token), c.req.param('id'))
+    .run();
+
+  if (resultado.meta.changes === 0) {
+    return c.json({ erro: 'VPS não encontrada' }, 404);
+  }
+  return c.json({ token });
+});
