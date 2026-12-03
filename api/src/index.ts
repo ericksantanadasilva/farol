@@ -11,6 +11,7 @@ import { verificarSinais } from './agendado/sinal';
 import { sessoes } from './acesso/sessoes';
 import { aparelhos } from './acesso/aparelhos';
 import { notificar } from './agendado/notificar';
+import { verificarSites } from './agendado/sites';
 
 const app = new Hono<AppEnv>();
 
@@ -51,6 +52,7 @@ export default {
       (async () => {
         const agora = new Date();
         await verificarSinais(env.DB, agora, gerarId);
+        await verificarSites(env.DB, agora, gerarId);
         await notificar(env.DB, agora, env.EXPO_ACCESS_TOKEN);
       })(),
     );
