@@ -22,3 +22,25 @@ export function tempoRelativo(
   }
   return `há ${Math.floor(horas / 24)} d`;
 }
+
+export function dataCurta(iso: string): string {
+  return new Date(iso).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function duracao(inicio: string, fim: string): string {
+  const minutos = Math.max(
+    1,
+    Math.round((new Date(fim).getTime() - new Date(inicio).getTime()) / 60_000),
+  );
+  if (minutos < 60) {
+    return `${minutos} min`;
+  }
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return resto > 0 ? `${horas} h ${resto} min` : `${horas} h`;
+}

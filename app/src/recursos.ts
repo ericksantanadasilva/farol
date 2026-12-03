@@ -46,3 +46,17 @@ export function descreverRecurso(recurso: RecursoDetalhe): string {
   }
   return typeof d.erro === 'string' ? d.erro : 'sem leitura';
 }
+
+const DESCRICOES: Record<string, string> = {
+  container_parado: 'container parado',
+  container_unhealthy: 'falha no healthcheck',
+  container_ausente: 'container sumiu',
+  disco_aviso: 'disco acima do aviso',
+  disco_critico: 'disco acima do crítico',
+  sem_sinal: 'sem sinal',
+  http_falha: 'site sem resposta',
+};
+
+export function descreverMotivo(motivo: string): string {
+  return DESCRICOES[motivo] ?? 'problema detectado';
+}

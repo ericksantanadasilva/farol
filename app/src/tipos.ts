@@ -64,3 +64,23 @@ export interface DetalheFonte {
   recursos: RecursoDetalhe[];
   incidentesAbertos: IncidenteAberto[];
 }
+
+export interface IncidenteHistorico {
+  id: string;
+  motivo: string;
+  gravidade: 'aviso' | 'critico';
+  abertoEm: string;
+  resolvidoEm: string | null;
+  fonte: { id: string; nome: string };
+  recursoNome: string | null;
+}
+
+export interface Cursor {
+  antesEm: string;
+  antesId: string;
+}
+
+export interface PaginaIncidentes {
+  incidentes: IncidenteHistorico[];
+  proximo: Cursor | null;
+}
