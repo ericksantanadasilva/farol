@@ -209,6 +209,8 @@ Cada etapa termina com um teste e pelo menos um commit.
 - O disco é medido pela raiz do container, que fica no mesmo disco da VPS onde o Docker guarda os dados. Se isso mudar, montar uma pasta do disco certo.
 - **02/12/2026 — API:** Worker `farol-api` publicado em `farol-api.ericksantana.workers.dev`, com Hono, D1 (5 tabelas, local e remoto), autenticação do agente pelo hash do token, validação com Zod, regras de containers, disco e sinal (funções puras com testes) e verificação de sinal agendada a cada minuto. A VPS Oracle está cadastrada e enviando relatórios para a produção. O token do Cloudflare fica em `/workspace/.segredos/farol.env`, fora do repositório, e o token real do agente fica em `~/.farol/agente.env` na VPS.
 - **Próximo:** acesso (chave, sessões e aparelhos), um app mínimo para registrar o celular e o push, incluindo a regra de manutenção.
+- **02/12/2026 — acesso, app e push:** chave de acesso (hash no secret `HASH_CHAVE_ACESSO`), sessões e aparelhos com revogação, rota do token de push. App Expo mínimo (`app/`, projeto `@es-labs/farol`, Android `br.dev.ericksantana.farol`) no mesmo projeto Firebase do Finance.ai e com a mesma chave do FCM V1: autoriza o aparelho e registra o push. A tarefa agendada avisa aberturas e recuperações, resume vários alertas numa mensagem e respeita a manutenção. Com a segurança reforçada de push da es-labs, a API usa o robô `farol-api-push` (Viewer), no secret `EXPO_ACCESS_TOKEN`. O primeiro alerta real chegou em 02/12/2026.
+- **Próximo:** verificação HTTP (etapa 7), rotas do app (etapa 9) e as telas no estilo HUD (etapa 11). Pendências do app: teclado tampando os campos.
 
 ## Pendências
 
