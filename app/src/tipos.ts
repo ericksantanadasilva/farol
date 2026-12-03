@@ -84,3 +84,16 @@ export interface PaginaIncidentes {
   incidentes: IncidenteHistorico[];
   proximo: Cursor | null;
 }
+
+export interface Aparelho {
+  id: string;
+  nome: string;
+  criadoEm: string;
+  ultimoAcessoEm: string;
+  atual: boolean;
+}
+
+export interface Ajustes {
+  discoAviso: number;
+  discoCritico: number;
+}
