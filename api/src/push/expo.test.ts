@@ -12,6 +12,7 @@ function respostaExpo(data: unknown[]) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('enviarPushes', () => {
@@ -52,6 +53,7 @@ describe('enviarPushes', () => {
   });
 
   it('devolve os tokens que não estão mais registrados', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
