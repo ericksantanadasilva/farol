@@ -20,3 +20,47 @@ export interface Resumo {
   incidentesAbertos: number;
   fontes: FonteResumo[];
 }
+
+export type EstadoRecurso =
+  | 'ok'
+  | 'aviso'
+  | 'critico'
+  | 'ausente'
+  | 'sem_informacao';
+
+export interface RecursoDetalhe {
+  id: string;
+  tipo: 'container' | 'disco' | 'url';
+  nome: string;
+  estado: EstadoRecurso;
+  detalhes: unknown;
+  problemaDesde: string | null;
+  atualizadoEm: string;
+  arquivado: boolean;
+}
+
+export interface IncidenteAberto {
+  id: string;
+  recursoId: string | null;
+  motivo: string;
+  gravidade: 'aviso' | 'critico';
+  abertoEm: string;
+}
+
+export interface DetalheFonte {
+  fonte: {
+    id: string;
+    nome: string;
+    tipo: 'vps' | 'http';
+    ambiente: 'laboratorio' | 'producao';
+    url: string | null;
+    ultimoSinalEm: string | null;
+    cpuPercentual: number | null;
+    ramPercentual: number | null;
+    manutencaoAte: string | null;
+    emManutencao: boolean;
+    criadaEm: string;
+  };
+  recursos: RecursoDetalhe[];
+  incidentesAbertos: IncidenteAberto[];
+}
