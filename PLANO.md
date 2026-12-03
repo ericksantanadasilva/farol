@@ -93,16 +93,16 @@ Na API, separar as rotas da lógica de negócio.
 
 ### Alertas
 
-| Situação                                 | Regra                                                                                          |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Agente sem sinal                         | Alerta após 3 min                                                                              |
-| Container parado, ausente ou `unhealthy` | Alerta se durar 3 min                                                                          |
-| Site ou API                              | Teste a cada minuto; alerta após 3 falhas seguidas                                             |
-| Recuperação                              | Avisar; em sites, após 2 sucessos seguidos                                                     |
-| Repetição                                | Um push no início do problema                                                                  |
-| Disco                                    | Um push em 80% (aviso) e outro em 90% (crítico); limites ajustáveis e iguais para todas as VPS |
-| Oscilação do disco                       | Liberar o nível só 5 pontos abaixo do limite                                                   |
-| Manutenção                               | Silencia até o horário definido e volta sozinha                                                |
+| Situação                                 | Regra                                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Agente sem sinal                         | Alerta após 3 min                                                                                                              |
+| Container parado, ausente ou `unhealthy` | Alerta se durar 3 min                                                                                                          |
+| Site ou API                              | Teste a cada minuto. Sucesso = resposta 2xx em até 10 s, seguindo até 3 redirecionamentos HTTPS. Alerta após 3 falhas seguidas |
+| Recuperação                              | Avisar; em sites, após 2 sucessos seguidos                                                                                     |
+| Repetição                                | Um push no início do problema                                                                                                  |
+| Disco                                    | Um push em 80% (aviso) e outro em 90% (crítico); limites ajustáveis e iguais para todas as VPS                                 |
+| Oscilação do disco                       | Liberar o nível só 5 pontos abaixo do limite                                                                                   |
+| Manutenção                               | Silencia até o horário definido e volta sozinha                                                                                |
 
 - A saúde do container (`unhealthy`) só conta quando ele está rodando. O Docker mantém a última saúde mesmo depois de parar.
 - VPS sem sinal: **um** alerta da fonte; containers ficam sem informação. Isso não prova que a VPS desligou.
@@ -208,16 +208,16 @@ Cada etapa termina com um teste e pelo menos um commit.
 - O disco é medido pela raiz do container, que fica no mesmo disco da VPS onde o Docker guarda os dados. Se isso mudar, montar uma pasta do disco certo.
 - **02/12/2026 — API:** Worker `farol-api` publicado em `farol-api.ericksantana.workers.dev`, com Hono, D1 (local e remoto), autenticação do agente pelo hash do token, validação com Zod, regras de containers, disco e sinal (funções puras com testes) e verificação de sinal agendada a cada minuto. O agente envia os relatórios da VPS Oracle para a produção. O token do Cloudflare fica em `/workspace/.segredos/farol.env`, fora do repositório, e o token real do agente fica em `~/.farol/agente.env` na VPS.
 - **02/12/2026 — acesso, app e push:** chave de acesso (hash no secret `HASH_CHAVE_ACESSO`), sessões e aparelhos com revogação, rota do token de push. App Expo mínimo (`app/`, projeto `@es-labs/farol`, Android `br.dev.ericksantana.farol`) no mesmo projeto Firebase do Finance.ai e com a mesma chave do FCM V1: autoriza o aparelho e registra o push. A tarefa agendada avisa aberturas e recuperações, resume vários alertas numa mensagem e respeita a manutenção. Com a segurança reforçada de push da es-labs, a API usa o robô `farol-api-push` (Viewer), no secret `EXPO_ACCESS_TOKEN`. O primeiro alerta real chegou em 02/12/2026.
+- **03/12/2026 — verificação HTTP:** sites testados a cada minuto pela tarefa agendada, em paralelo. Só HTTPS e nomes de domínio, sem IP, `localhost` ou usuário e senha na URL, conferidos também a cada redirecionamento (até 3). Sucesso = 2xx (opção A: códigos aceitos configuráveis ficam para depois, se precisar). Portfólio e Finance.ai cadastrados em produção.
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
-**Próximo:** verificação HTTP (etapa 7), rotas do app (etapa 9) e telas no estilo HUD (etapa 11). Pendências: teclado tampando os campos no app e limite de tentativas no login.
+**Próximo:** rotas do app (etapa 9) e telas no estilo HUD (etapa 11). Pendências: teclado tampando os campos no app e limite de tentativas no login.
 
 ## Pendências
 
 Propostas abaixo ainda **não foram aprovadas**.
 
-- **Sucesso no HTTP:** proposta de aceitar respostas 2xx em até 10 segundos, seguindo redirecionamentos permitidos. Decidir antes da etapa 7.
 - **Quem vigia o vigia:** escolher um serviço externo simples que avise se a API ou a tarefa agendada parar. Verificar só `/health` não prova que a tarefa está rodando.
 - **Recuperação de containers e disco:** definir quantas leituras boas confirmam a recuperação de um container, e quando avisar a do disco.
 - **Nome definitivo.**
