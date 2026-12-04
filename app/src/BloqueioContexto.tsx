@@ -15,6 +15,7 @@ const TEMPO_LIVRE_MS = 60_000;
 interface Bloqueio {
   bloqueado: boolean;
   desbloquear: () => Promise<void>;
+  liberar: () => void;
 }
 
 const BloqueioContexto = createContext<Bloqueio | null>(null);
@@ -60,8 +61,12 @@ export function BloqueioProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const liberar = useCallback(() => {
+    setBloqueado(false);
+  }, []);
+
   return (
-    <BloqueioContexto.Provider value={{ bloqueado, desbloquear }}>
+    <BloqueioContexto.Provider value={{ bloqueado, desbloquear, liberar }}>
       {children}
     </BloqueioContexto.Provider>
   );
