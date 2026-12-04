@@ -9,6 +9,7 @@ interface Props {
   destrutivo?: boolean;
   aoConfirmar: () => void;
   aoCancelar: () => void;
+  semCancelar?: boolean;
 }
 
 export function Confirmacao(props: Props) {
@@ -62,27 +63,29 @@ export function Confirmacao(props: Props) {
           </Text>
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
-            <Pressable
-              onPress={props.aoCancelar}
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                paddingVertical: 12,
-                borderRadius: 6,
-                borderWidth: 2,
-                borderColor: cores.borda,
-              }}
-            >
-              <Text
+            {!props.semCancelar && (
+              <Pressable
+                onPress={props.aoCancelar}
                 style={{
-                  color: cores.textoFraco,
-                  fontFamily: fontes.hud,
-                  fontSize: 18,
+                  flex: 1,
+                  alignItems: 'center',
+                  paddingVertical: 12,
+                  borderRadius: 6,
+                  borderWidth: 2,
+                  borderColor: cores.borda,
                 }}
               >
-                CANCELAR
-              </Text>
-            </Pressable>
+                <Text
+                  style={{
+                    color: cores.textoFraco,
+                    fontFamily: fontes.hud,
+                    fontSize: 18,
+                  }}
+                >
+                  CANCELAR
+                </Text>
+              </Pressable>
+            )}
             <Pressable
               onPress={props.aoConfirmar}
               style={{

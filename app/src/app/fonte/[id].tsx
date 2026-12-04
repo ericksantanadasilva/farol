@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -17,7 +16,7 @@ import { tempoRelativo } from '../../tempo';
 import type { DetalheFonte, RecursoDetalhe } from '../../tipos';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSessao } from '../../SessaoContexto';
-import { useConfirmar } from '../../ConfirmacaoContexto';
+import { useAvisar, useConfirmar } from '../../ConfirmacaoContexto';
 
 interface PropsLinha {
   recurso: RecursoDetalhe;
@@ -98,6 +97,7 @@ export default function Fonte() {
   const clienteQuery = useQueryClient();
   const { sessao } = useSessao();
   const confirmar = useConfirmar();
+  const avisar = useAvisar();
 
   const arquivarFonte = useMutation({
     mutationFn: () =>
@@ -126,7 +126,7 @@ export default function Fonte() {
   );
 
   function mostrarErro(erro: Error) {
-    Alert.alert('Não deu certo', erro.message);
+    avisar('Não deu certo', erro.message);
   }
 
   async function confirmarAlternancia(recurso: RecursoDetalhe) {

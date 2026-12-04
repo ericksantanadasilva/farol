@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useRef,
   useState,
@@ -12,6 +13,7 @@ export interface PedidoConfirmacao {
   mensagem: string;
   textoConfirmar: string;
   destrutivo?: boolean;
+  semCancelar?: boolean;
 }
 
 type Confirmar = (pedido: PedidoConfirmacao) => Promise<boolean>;
@@ -49,6 +51,7 @@ export function ConfirmacaoProvider({ children }: { children: ReactNode }) {
           destrutivo={pedido.destrutivo}
           aoConfirmar={() => fechar(true)}
           aoCancelar={() => fechar(false)}
+          semCancelar={pedido.semCancelar}
         />
       )}
     </ConfirmacaoContexto.Provider>
@@ -61,4 +64,19 @@ export function useConfirmar() {
     throw new Error('useConfirmar precisa estar dentro do ConfirmacaoProvider');
   }
   return confirmar;
+}
+
+export function useAvisar() {
+  const confirmar = useConfirmar();
+  return useCallback(
+    async (titulo: string, mensagem: string) => {
+      await confirmar({
+        titulo,
+        mensagem,
+        textoConfirmar: 'OK',
+        semCancelar: true,
+      });
+    },
+    [confirmar],
+  );
 }

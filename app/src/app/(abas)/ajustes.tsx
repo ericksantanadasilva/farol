@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { enviar } from '../../api';
 import { useAcao, useConsulta } from '../../consulta';
 import { cores, fontes } from '../../estilos';
@@ -13,7 +7,7 @@ import { Botao } from '../../hud/Botao';
 import { Campo } from '../../hud/Campo';
 import { TelaHud } from '../../hud/TelaHud';
 import { useSessao } from '../../SessaoContexto';
-import { useConfirmar } from '../../ConfirmacaoContexto';
+import { useAvisar, useConfirmar } from '../../ConfirmacaoContexto';
 import { tempoRelativo } from '../../tempo';
 import type { Ajustes as AjustesApi, Aparelho } from '../../tipos';
 
@@ -34,6 +28,7 @@ function Secao({ titulo }: { titulo: string }) {
 
 export default function Ajustes() {
   const { pushAtivo, sair } = useSessao();
+  const avisar = useAvisar();
   const confirmar = useConfirmar();
   const ajustes = useConsulta<AjustesApi>(['ajustes'], '/ajustes', 0);
   const aparelhos = useConsulta<Aparelho[]>(['aparelhos'], '/aparelhos', 0);
@@ -61,9 +56,12 @@ export default function Ajustes() {
         onSuccess: () => {
           setAviso(null);
           setCritico(null);
-          Alert.alert('Limites salvos');
+          avisar(
+            'Limites salvos',
+            'Os novos limites valem a partir do próximo relatório',
+          );
         },
-        onError: (erro) => Alert.alert('Não deu certo', erro.message),
+        onError: (erro) => avisar('Não deu certo', erro.message),
       },
     );
   }
@@ -77,7 +75,7 @@ export default function Ajustes() {
     });
     if (confirmou) {
       removerAparelho.mutate(aparelho.id, {
-        onError: (erro) => Alert.alert('Não deu certo', erro.message),
+        onError: (erro) => avisar('Não deu certo', erro.message),
       });
     }
   }
