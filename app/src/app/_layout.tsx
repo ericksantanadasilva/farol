@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { acompanharFoco, clienteQuery } from '../consulta';
 import { cores } from '../estilos';
 import { SessaoProvider, useSessao } from '../SessaoContexto';
+import { ConfirmacaoProvider } from '../ConfirmacaoContexto';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -67,7 +68,9 @@ export default function Layout() {
   return (
     <QueryClientProvider client={clienteQuery}>
       <SessaoProvider>
-        <Rotas />
+        <ConfirmacaoProvider>
+          <Rotas />
+        </ConfirmacaoProvider>
       </SessaoProvider>
     </QueryClientProvider>
   );
