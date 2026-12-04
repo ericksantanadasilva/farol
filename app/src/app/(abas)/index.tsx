@@ -14,6 +14,7 @@ import { FontePainel } from '../../hud/FontePainel';
 import { TelaHud } from '../../hud/TelaHud';
 import { tempoRelativo } from '../../tempo';
 import type { Resumo } from '../../tipos';
+import { FaixaObjetivo } from '../../hud/FaixaObjetivo';
 
 const sombra = {
   textShadowColor: '#000000',
@@ -145,6 +146,11 @@ export default function Mapa() {
             </Text>
           </View>
         </View>
+
+        <FaixaObjetivo
+          alertas={data.alertas}
+          ultimoResolvidoEm={data.ultimoAlertaResolvidoEm}
+        />
 
         {isError && (
           <View

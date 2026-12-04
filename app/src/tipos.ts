@@ -19,6 +19,8 @@ export interface Resumo {
   verificadoEm: string;
   incidentesAbertos: number;
   fontes: FonteResumo[];
+  alertas: AlertaAberto[];
+  ultimoAlertaResolvidoEm: string | null;
 }
 
 export type EstadoRecurso =
@@ -112,3 +114,12 @@ export type FonteCriada =
       nome: string;
       teste: { ok: boolean; status: number | null };
     };
+
+export interface AlertaAberto {
+  id: string;
+  motivo: string;
+  gravidade: 'aviso' | 'critico';
+  abertoEm: string;
+  fonte: { id: string; nome: string };
+  recursoNome: string | null;
+}
