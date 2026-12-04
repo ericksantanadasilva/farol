@@ -43,6 +43,8 @@ function LinhaRecurso({ recurso, onAlternar }: PropsLinha) {
       />
       <View style={{ flex: 1 }}>
         <Text
+          numberOfLines={1}
+          ellipsizeMode="middle"
           style={{
             color: cores.texto,
             fontFamily: fontes.textoForte,
@@ -60,7 +62,7 @@ function LinhaRecurso({ recurso, onAlternar }: PropsLinha) {
         >
           {descreverRecurso(recurso)}
           {recurso.problemaDesde
-            ? ` · desde ${tempoRelativo(recurso.problemaDesde)}`
+            ? ` · com problema ${tempoRelativo(recurso.problemaDesde)}`
             : ''}
         </Text>
       </View>
