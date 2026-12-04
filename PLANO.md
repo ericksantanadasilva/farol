@@ -222,6 +222,10 @@ Cada etapa termina com um teste e pelo menos um commit.
 3. Tela de acesso no estilo HUD, corrigindo o teclado, e teste do Sair
 4. Ajustes visuais: "desde há", nomes longos com reticências, barra de abas
 
+- Botão de copiar o token do agente (expo-clipboard, exige build novo)
+- Diálogos de confirmação no tema do app, no lugar dos Alert nativos
+- Repensar o Mapa: radar com as fontes no topo, ou trocar o nome da aba
+
 ## Pendências
 
 Propostas abaixo ainda **não foram aprovadas**.
