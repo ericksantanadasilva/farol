@@ -13,6 +13,7 @@ import { Botao } from '../../hud/Botao';
 import { Campo } from '../../hud/Campo';
 import { TelaHud } from '../../hud/TelaHud';
 import { useSessao } from '../../SessaoContexto';
+import { useConfirmar } from '../../ConfirmacaoContexto';
 import { tempoRelativo } from '../../tempo';
 import type { Ajustes as AjustesApi, Aparelho } from '../../tipos';
 
@@ -33,6 +34,7 @@ function Secao({ titulo }: { titulo: string }) {
 
 export default function Ajustes() {
   const { pushAtivo, sair } = useSessao();
+  const confirmar = useConfirmar();
   const ajustes = useConsulta<AjustesApi>(['ajustes'], '/ajustes', 0);
   const aparelhos = useConsulta<Aparelho[]>(['aparelhos'], '/aparelhos', 0);
 
@@ -66,33 +68,30 @@ export default function Ajustes() {
     );
   }
 
-  function confirmarRemocao(aparelho: Aparelho) {
-    Alert.alert(
-      `Remover ${aparelho.nome}?`,
-      'Ele perde o acesso e para de receber alertas.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Remover',
-          style: 'destructive',
-          onPress: () =>
-            removerAparelho.mutate(aparelho.id, {
-              onError: (erro) => Alert.alert('Não deu certo', erro.message),
-            }),
-        },
-      ],
-    );
+  async function confirmarRemocao(aparelho: Aparelho) {
+    const confirmou = await confirmar({
+      titulo: `Remover ${aparelho.nome}?`,
+      mensagem: 'Ele perde o acesso e para de receber alertas.',
+      textoConfirmar: 'Remover',
+      destrutivo: true,
+    });
+    if (confirmou) {
+      removerAparelho.mutate(aparelho.id, {
+        onError: (erro) => Alert.alert('Não deu certo', erro.message),
+      });
+    }
   }
 
-  function confirmarSaida() {
-    Alert.alert(
-      'Sair deste aparelho?',
-      'Para voltar, será preciso a chave de acesso.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Sair', style: 'destructive', onPress: () => sair() },
-      ],
-    );
+  async function confirmarSaida() {
+    const confirmou = await confirmar({
+      titulo: 'Sair deste aparelho?',
+      mensagem: 'Para voltar, será preciso a chave de acesso.',
+      textoConfirmar: 'Sair',
+      destrutivo: true,
+    });
+    if (confirmou) {
+      sair();
+    }
   }
 
   return (
