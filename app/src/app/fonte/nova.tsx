@@ -59,6 +59,119 @@ function Opcoes<T extends string>(props: {
   );
 }
 
+function Resultado({ criada }: { criada: FonteCriada }) {
+  if (criada.tipo === 'http') {
+    const { ok, status } = criada.teste;
+    return (
+      <TelaHud>
+        <View
+          style={{ flex: 1, justifyContent: 'center', padding: 20, gap: 16 }}
+        >
+          <Text
+            style={{
+              color: cores.texto,
+              fontFamily: fontes.hudTitulo,
+              fontSize: 40,
+            }}
+          >
+            {criada.nome.toUpperCase()}
+          </Text>
+          <Text
+            style={{
+              color: ok ? cores.ok : cores.aviso,
+              fontFamily: fontes.hud,
+              fontSize: 24,
+            }}
+          >
+            {ok ? 'NO AR' : 'FORA DO AR'}
+          </Text>
+          <Text
+            style={{
+              color: cores.texto,
+              fontFamily: fontes.texto,
+              fontSize: 15,
+            }}
+          >
+            {ok
+              ? `A primeira verificação respondeu ${status}.`
+              : `A primeira verificação falhou (${status ?? 'sem resposta'}). O site foi cadastrado mesmo assim e continua sendo verificado a cada minuto.`}
+          </Text>
+          <Botao texto="VOLTAR AO MAPA" onPress={() => router.back()} />
+        </View>
+      </TelaHud>
+    );
+  }
+
+  const linha = `FAROL_API_TOKEN=${criada.token}`;
+
+  return (
+    <TelaHud>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
+        <Text
+          style={{
+            color: cores.texto,
+            fontFamily: fontes.hudTitulo,
+            fontSize: 40,
+          }}
+        >
+          INSTALAR AGENTE
+        </Text>
+        <Text
+          style={{
+            color: cores.aviso,
+            fontFamily: fontes.textoForte,
+            fontSize: 15,
+          }}
+        >
+          A VPS {criada.nome} foi cadastrada. O token abaixo aparece só agora:
+          copie antes de sair desta tela.
+        </Text>
+
+        <Text
+          style={{ color: cores.texto, fontFamily: fontes.texto, fontSize: 15 }}
+        >
+          1. Na VPS, crie o arquivo ~/.farol/agente.env com esta linha (toque e
+          segure para copiar):
+        </Text>
+        <Text
+          selectable
+          style={{
+            color: cores.texto,
+            backgroundColor: cores.campo,
+            fontFamily: 'monospace',
+            fontSize: 13,
+            padding: 12,
+          }}
+        >
+          {linha}
+        </Text>
+
+        <Text
+          style={{ color: cores.texto, fontFamily: fontes.texto, fontSize: 15 }}
+        >
+          2. Proteja o arquivo: chmod 600 ~/.farol/agente.env
+        </Text>
+        <Text
+          style={{ color: cores.texto, fontFamily: fontes.texto, fontSize: 15 }}
+        >
+          3. Na pasta agente do repositório, rode: docker compose up -d
+        </Text>
+        <Text
+          style={{
+            color: cores.textoFraco,
+            fontFamily: fontes.texto,
+            fontSize: 13,
+          }}
+        >
+          Em até um minuto a VPS aparece no Mapa com os containers.
+        </Text>
+
+        <Botao texto="CONCLUÍDO" onPress={() => router.back()} />
+      </ScrollView>
+    </TelaHud>
+  );
+}
+
 export default function TelaNovaFonte() {
   const { sessao } = useSessao();
   const clienteQuery = useQueryClient();
@@ -78,13 +191,7 @@ export default function TelaNovaFonte() {
   });
 
   if (criada) {
-    return (
-      <TelaHud>
-        <Text style={{ color: cores.texto, padding: 20 }}>
-          Cadastrada: {criada.nome}
-        </Text>
-      </TelaHud>
-    );
+    return <Resultado criada={criada} />;
   }
 
   const dados: NovaFonte =
