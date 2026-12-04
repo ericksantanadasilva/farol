@@ -17,7 +17,7 @@ export default function LayoutAbas() {
         tabBarItemStyle: { justifyContent: 'center' },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'MAPA' }} />
+      <Tabs.Screen name="index" options={{ title: 'PAINEL' }} />
       <Tabs.Screen name="historico" options={{ title: 'HISTÓRICO' }} />
       <Tabs.Screen name="ajustes" options={{ title: 'AJUSTES' }} />
     </Tabs>
