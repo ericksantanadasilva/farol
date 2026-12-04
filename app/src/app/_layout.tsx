@@ -41,6 +41,7 @@ function Rotas() {
         <Stack.Protected guard={sessao !== null}>
           <Stack.Screen name="(abas)" />
           <Stack.Screen name="fonte/[id]" />
+          <Stack.Screen name="fonte/nova" />
         </Stack.Protected>
         <Stack.Protected guard={sessao === null}>
           <Stack.Screen name="acesso" />

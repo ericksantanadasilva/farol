@@ -97,3 +97,18 @@ export interface Ajustes {
   discoAviso: number;
   discoCritico: number;
 }
+
+export type Ambiente = 'laboratorio' | 'producao';
+
+export type NovaFonte =
+  | { tipo: 'vps'; nome: string; ambiente: Ambiente }
+  | { tipo: 'http'; nome: string; ambiente: Ambiente; url: string };
+
+export type FonteCriada =
+  | { id: string; tipo: 'vps'; nome: string; token: string }
+  | {
+      id: string;
+      tipo: 'http';
+      nome: string;
+      teste: { ok: boolean; status: number | null };
+    };

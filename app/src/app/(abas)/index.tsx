@@ -198,6 +198,27 @@ export default function Mapa() {
             onPress={() => router.push(`/fonte/${fonte.id}`)}
           />
         ))}
+        <Pressable
+          onPress={() => router.push('/fonte/nova')}
+          style={{
+            alignItems: 'center',
+            paddingVertical: 20,
+            borderWidth: 2,
+            borderStyle: 'dashed',
+            borderColor: cores.borda,
+            borderRadius: 12,
+          }}
+        >
+          <Text
+            style={{
+              color: cores.textoFraco,
+              fontFamily: fontes.hud,
+              fontSize: 20,
+            }}
+          >
+            + NOVA FONTE
+          </Text>
+        </Pressable>
       </ScrollView>
     </TelaHud>
   );
