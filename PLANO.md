@@ -212,19 +212,25 @@ Cada etapa termina com um teste e pelo menos um commit.
 - **03/12/2026 — rotas do app:** `GET /status`, `GET /fontes/:id`, `GET /incidentes` (paginação por cursor com data e ID), `POST /fontes` (VPS devolve o token uma vez; site é validado e testado na hora), `PATCH /fontes/:id` (nome, ambiente, manutenção de até 7 dias, arquivar), `POST /fontes/:id/token`, `PATCH /recursos/:id` (arquivar ou reativar) e `GET`/`PATCH /ajustes`. Arquivar encerra os incidentes abertos em silêncio.
 - App testado no aparelho (build de desenvolvimento): Mapa, Detalhe, Histórico e Ajustes funcionando; arquivar container testado com o mc-server
 - Corrigido o ID da VPS Oracle no banco (tinha uma quebra de linha no final)
+- Tela de Nova fonte (VPS com token, site com primeiro teste) e arquivar fonte pelo detalhe
+- Diálogos de confirmação no tema do app
+- Aba principal renomeada para Painel, com faixa de objetivo mostrando o alerta mais grave
+- ESLint configurado no app
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
 **Próximo:** telas do app no estilo HUD (etapa 11).
 
-1. Telas de Nova fonte e Instalar agente (POST /fontes, mostrar o token uma única vez)
-2. Bloqueio com biometria/PIN (expo-local-authentication)
-3. Tela de acesso no estilo HUD, corrigindo o teclado, e teste do Sair
-4. Ajustes visuais: "desde há", nomes longos com reticências, barra de abas
+1. Bloqueio com biometria/PIN (expo-local-authentication)
+2. Tela de acesso no estilo HUD, corrigindo o teclado, e teste do Sair
+3. Botão de copiar o token (expo-clipboard, exige build novo) e tela para gerar um token novo
+4. Nome do recurso na mensagem da notificação (api/src/regras/mensagens.ts)
+5. Avisos de erro no tema do app, no lugar dos Alert que sobraram
+6. Ajustes visuais: "desde há", nomes longos com reticências
+7. Ideias guardadas: minimapa com rota de GPS e estatísticas (disponibilidade, sequência sem alerta)
 
 - Botão de copiar o token do agente (expo-clipboard, exige build novo)
 - Diálogos de confirmação no tema do app, no lugar dos Alert nativos
-- Repensar o Mapa: radar com as fontes no topo, ou trocar o nome da aba
 
 ## Pendências
 
