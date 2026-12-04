@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -38,15 +38,11 @@ export default function Ajustes() {
   const ajustes = useConsulta<AjustesApi>(['ajustes'], '/ajustes', 0);
   const aparelhos = useConsulta<Aparelho[]>(['aparelhos'], '/aparelhos', 0);
 
-  const [aviso, setAviso] = useState('');
-  const [critico, setCritico] = useState('');
+  const [avisoEditado, setAviso] = useState<string | null>(null);
+  const [criticoEditado, setCritico] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (ajustes.data) {
-      setAviso(String(ajustes.data.discoAviso));
-      setCritico(String(ajustes.data.discoCritico));
-    }
-  }, [ajustes.data]);
+  const aviso = avisoEditado ?? String(ajustes.data?.discoAviso ?? '');
+  const critico = criticoEditado ?? String(ajustes.data?.discoCritico ?? '');
 
   const salvarLimites = useAcao<AjustesApi>(
     (sessao, limites) => enviar(sessao, 'PATCH', '/ajustes', limites),
@@ -62,7 +58,11 @@ export default function Ajustes() {
     salvarLimites.mutate(
       { discoAviso: Number(aviso), discoCritico: Number(critico) },
       {
-        onSuccess: () => Alert.alert('Limites salvos'),
+        onSuccess: () => {
+          setAviso(null);
+          setCritico(null);
+          Alert.alert('Limites salvos');
+        },
         onError: (erro) => Alert.alert('Não deu certo', erro.message),
       },
     );
