@@ -15,6 +15,8 @@ import { TelaHud } from '../../hud/TelaHud';
 import { descreverRecurso, rotuloEstado } from '../../recursos';
 import { tempoRelativo } from '../../tempo';
 import type { DetalheFonte, RecursoDetalhe } from '../../tipos';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSessao } from '../../SessaoContexto';
 
 interface PropsLinha {
   recurso: RecursoDetalhe;
@@ -89,6 +91,19 @@ export default function Fonte() {
     ['fonte', id],
     `/fontes/${id}`,
   );
+
+  const clienteQuery = useQueryClient();
+  const { sessao } = useSessao();
+
+  const arquivarFonte = useMutation({
+    mutationFn: () =>
+      enviar(sessao!, 'PATCH', `/fontes/${id}`, { arquivar: true }),
+    onSuccess: () => {
+      clienteQuery.removeQueries({ queryKey: ['fonte', id] });
+      clienteQuery.invalidateQueries({ queryKey: ['status'] });
+      router.back();
+    },
+  });
 
   const atualizar = [['fonte', id], ['status']];
 
@@ -292,6 +307,47 @@ export default function Fonte() {
                 : 'PAUSAR ALERTAS POR 1 H'}
             </Text>
           </Pressable>
+
+          <Pressable
+            disabled={arquivarFonte.isPending}
+            onPress={() =>
+              Alert.alert(
+                'Arquivar fonte?',
+                `${data.fonte.nome} sai do Mapa e deixa de gerar alertas. Os alertas abertos são resolvidos sem notificação.`,
+                [
+                  { text: 'Cancelar', style: 'cancel' },
+                  {
+                    text: 'Arquivar',
+                    style: 'destructive',
+                    onPress: () => arquivarFonte.mutate(),
+                  },
+                ],
+              )
+            }
+            style={{ alignItems: 'center', paddingVertical: 14 }}
+          >
+            <Text
+              style={{
+                color: cores.critico,
+                fontFamily: fontes.hud,
+                fontSize: 18,
+              }}
+            >
+              {arquivarFonte.isPending ? 'ARQUIVANDO...' : 'ARQUIVAR FONTE'}
+            </Text>
+          </Pressable>
+
+          {arquivarFonte.isError && (
+            <Text
+              style={{
+                color: cores.critico,
+                fontFamily: fontes.texto,
+                fontSize: 15,
+              }}
+            >
+              {arquivarFonte.error.message}
+            </Text>
+          )}
         </ScrollView>
       )}
     </TelaHud>
