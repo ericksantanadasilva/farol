@@ -6,7 +6,13 @@ function pendente(
   motivo = 'container_parado',
   gravidade: Pendente['gravidade'] = 'critico',
 ): Pendente {
-  return { tipo, fonteNome: 'VPS Oracle', motivo, gravidade };
+  return {
+    tipo,
+    fonteNome: 'VPS Oracle',
+    recursoNome: null,
+    motivo,
+    gravidade,
+  };
 }
 
 describe('montarMensagens', () => {
@@ -58,5 +64,15 @@ describe('montarMensagens', () => {
       pendente('recuperacao'),
     ]);
     expect(mensagens).toHaveLength(2);
+  });
+
+  it('inclui o nome do recurso quando existe', () => {
+    const [mensagem] = montarMensagens([
+      {
+        ...pendente('abertura', 'container_parado', 'critico'),
+        recursoNome: 'mc-server',
+      },
+    ]);
+    expect(mensagem.corpo).toBe('VPS Oracle: mc-server · container parado');
   });
 });

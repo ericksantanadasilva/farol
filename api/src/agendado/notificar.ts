@@ -8,6 +8,7 @@ interface LinhaPendente {
   motivo: string;
   gravidade: Pendente['gravidade'];
   em_manutencao: number;
+  recurso_nome: string | null;
 }
 
 interface LinhaAparelho {
@@ -25,10 +26,12 @@ export async function notificar(
     db
       .prepare(
         `SELECT i.id, i.motivo, i.gravidade, f.nome AS fonte_nome,
+           r.nome AS recurso_nome,
            CASE WHEN i.resolvido_em IS NULL THEN 'abertura' ELSE 'recuperacao' END AS tipo,
            (f.manutencao_ate IS NOT NULL AND f.manutencao_ate > ?) AS em_manutencao
          FROM incidentes i
          JOIN fontes f ON f.id = i.fonte_id
+         LEFT JOIN recursos r ON r.id = i.recurso_id
          WHERE (i.resolvido_em IS NULL AND i.notificado_em IS NULL)
             OR (i.resolvido_em IS NOT NULL AND i.notificado_em IS NOT NULL
                 AND i.recuperacao_notificada_em IS NULL)`,
@@ -53,6 +56,7 @@ export async function notificar(
       .map((p) => ({
         tipo: p.tipo,
         fonteNome: p.fonte_nome,
+        recursoNome: p.recurso_nome,
         motivo: p.motivo,
         gravidade: p.gravidade,
       })),

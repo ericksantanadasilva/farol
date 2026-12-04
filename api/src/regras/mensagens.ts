@@ -3,6 +3,7 @@ export interface Pendente {
   fonteNome: string;
   motivo: string;
   gravidade: 'aviso' | 'critico';
+  recursoNome: string | null;
 }
 
 export interface Mensagem {
@@ -24,6 +25,13 @@ function descrever(motivo: string): string {
   return DESCRICOES[motivo] ?? 'problema detectado';
 }
 
+function assunto(pendente: Pendente): string {
+  const descricao = descrever(pendente.motivo);
+  return pendente.recursoNome
+    ? `${pendente.recursoNome} · ${descricao}`
+    : descricao;
+}
+
 export function montarMensagens(pendentes: Pendente[]): Mensagem[] {
   const aberturas = pendentes.filter((p) => p.tipo === 'abertura');
   const recuperacoes = pendentes.filter((p) => p.tipo === 'recuperacao');
@@ -36,7 +44,7 @@ export function montarMensagens(pendentes: Pendente[]): Mensagem[] {
         alerta.gravidade === 'critico'
           ? 'Farol · alerta crítico'
           : 'Farol · aviso',
-      corpo: `${alerta.fonteNome}: ${descrever(alerta.motivo)}`,
+      corpo: `${alerta.fonteNome}: ${assunto(alerta)}`,
     });
   } else if (aberturas.length > 1) {
     mensagens.push({
@@ -49,7 +57,7 @@ export function montarMensagens(pendentes: Pendente[]): Mensagem[] {
     const [recuperado] = recuperacoes;
     mensagens.push({
       titulo: 'Farol · voltou ao normal',
-      corpo: `${recuperado.fonteNome}: ${descrever(recuperado.motivo)} resolvido`,
+      corpo: `${recuperado.fonteNome}: ${assunto(recuperado)} resolvido`,
     });
   } else if (recuperacoes.length > 1) {
     mensagens.push({
