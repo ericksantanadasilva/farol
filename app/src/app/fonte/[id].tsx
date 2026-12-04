@@ -17,6 +17,7 @@ import { tempoRelativo } from '../../tempo';
 import type { DetalheFonte, RecursoDetalhe } from '../../tipos';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSessao } from '../../SessaoContexto';
+import { useConfirmar } from '../../ConfirmacaoContexto';
 
 interface PropsLinha {
   recurso: RecursoDetalhe;
@@ -94,6 +95,7 @@ export default function Fonte() {
 
   const clienteQuery = useQueryClient();
   const { sessao } = useSessao();
+  const confirmar = useConfirmar();
 
   const arquivarFonte = useMutation({
     mutationFn: () =>
@@ -125,20 +127,20 @@ export default function Fonte() {
     Alert.alert('Não deu certo', erro.message);
   }
 
-  function confirmarAlternancia(recurso: RecursoDetalhe) {
+  async function confirmarAlternancia(recurso: RecursoDetalhe) {
     const acao = recurso.arquivado ? 'Reativar' : 'Arquivar';
     const explicacao = recurso.arquivado
       ? 'Ele volta a ser vigiado no próximo relatório.'
       : 'Ele deixa de ser vigiado, e os alertas abertos dele são encerrados sem aviso.';
-    Alert.alert(`${acao} ${recurso.nome}?`, explicacao, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: acao,
-        style: recurso.arquivado ? 'default' : 'destructive',
-        onPress: () =>
-          alternarRecurso.mutate(recurso, { onError: mostrarErro }),
-      },
-    ]);
+    const confirmou = await confirmar({
+      titulo: `${acao} ${recurso.nome}?`,
+      mensagem: explicacao,
+      textoConfirmar: acao,
+      destrutivo: !recurso.arquivado,
+    });
+    if (confirmou) {
+      alternarRecurso.mutate(recurso, { onError: mostrarErro });
+    }
   }
 
   function alternarManutencao() {
@@ -310,20 +312,17 @@ export default function Fonte() {
 
           <Pressable
             disabled={arquivarFonte.isPending}
-            onPress={() =>
-              Alert.alert(
-                'Arquivar fonte?',
-                `${data.fonte.nome} sai do Mapa e deixa de gerar alertas. Os alertas abertos são resolvidos sem notificação.`,
-                [
-                  { text: 'Cancelar', style: 'cancel' },
-                  {
-                    text: 'Arquivar',
-                    style: 'destructive',
-                    onPress: () => arquivarFonte.mutate(),
-                  },
-                ],
-              )
-            }
+            onPress={async () => {
+              const confirmou = await confirmar({
+                titulo: 'Arquivar fonte?',
+                mensagem: `${data.fonte.nome} sai do Mapa e deixa de gerar alertas. Os alertas abertos são resolvidos sem notificação.`,
+                textoConfirmar: 'Arquivar',
+                destrutivo: true,
+              });
+              if (confirmou) {
+                arquivarFonte.mutate();
+              }
+            }}
             style={{ alignItems: 'center', paddingVertical: 14 }}
           >
             <Text
