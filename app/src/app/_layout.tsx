@@ -13,6 +13,8 @@ import { acompanharFoco, clienteQuery } from '../consulta';
 import { cores } from '../estilos';
 import { SessaoProvider, useSessao } from '../SessaoContexto';
 import { ConfirmacaoProvider } from '../ConfirmacaoContexto';
+import { BloqueioProvider, useBloqueio } from '../BloqueioContexto';
+import { TelaBloqueio } from '../TelaBloqueio';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -25,6 +27,7 @@ Notifications.setNotificationHandler({
 
 function Rotas() {
   const { sessao, carregando } = useSessao();
+  const { bloqueado } = useBloqueio();
 
   if (carregando) {
     return null;
@@ -48,6 +51,7 @@ function Rotas() {
           <Stack.Screen name="acesso" />
         </Stack.Protected>
       </Stack>
+      {sessao !== null && bloqueado && <TelaBloqueio />}
     </>
   );
 }
@@ -66,12 +70,12 @@ export default function Layout() {
   }
 
   return (
-    <QueryClientProvider client={clienteQuery}>
-      <SessaoProvider>
+    <SessaoProvider>
+      <BloqueioProvider>
         <ConfirmacaoProvider>
           <Rotas />
         </ConfirmacaoProvider>
-      </SessaoProvider>
-    </QueryClientProvider>
+      </BloqueioProvider>
+    </SessaoProvider>
   );
 }
