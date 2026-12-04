@@ -70,12 +70,14 @@ export default function Layout() {
   }
 
   return (
-    <SessaoProvider>
-      <BloqueioProvider>
-        <ConfirmacaoProvider>
-          <Rotas />
-        </ConfirmacaoProvider>
-      </BloqueioProvider>
-    </SessaoProvider>
+    <QueryClientProvider client={clienteQuery}>
+      <SessaoProvider>
+        <BloqueioProvider>
+          <ConfirmacaoProvider>
+            <Rotas />
+          </ConfirmacaoProvider>
+        </BloqueioProvider>
+      </SessaoProvider>
+    </QueryClientProvider>
   );
 }
