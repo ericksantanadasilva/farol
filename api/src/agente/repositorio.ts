@@ -1,5 +1,6 @@
 import type { EstadoFonte, Plano, TipoRecurso } from '../regras/processar';
 import type { Relatorio } from './contrato';
+import { precisaGravar } from '../regras/gravacao';
 
 interface LinhaRecurso {
   id: string;
@@ -18,6 +19,14 @@ interface LinhaIncidente {
 interface LinhaAjustes {
   disco_aviso: number;
   disco_critico: number;
+}
+
+interface LinhaGravada {
+  id: string;
+  estado: string;
+  detalhes: string | null;
+  problema_desde: string | null;
+  atualizado_em: string;
 }
 
 export async function carregarEstado(
@@ -76,6 +85,14 @@ export async function aplicarPlano(
 ): Promise<void> {
   const quando = agora.toISOString();
 
+  const { results: gravados } = await db
+    .prepare(
+      'SELECT id, estado, detalhes, problema_desde, atualizado_em FROM recursos WHERE fonte_id = ?',
+    )
+    .bind(fonteId)
+    .all<LinhaGravada>();
+  const anteriores = new Map(gravados.map((r) => [r.id, r]));
+
   const comandos: D1PreparedStatement[] = [
     db
       .prepare(
@@ -110,6 +127,17 @@ export async function aplicarPlano(
           ),
       );
     } else {
+      const anterior = anteriores.get(recurso.id);
+      const mudou =
+        !anterior ||
+        anterior.estado !== recurso.estado ||
+        anterior.problema_desde !== recurso.problemaDesde ||
+        (recurso.detalhes != null && recurso.detalhes !== anterior.detalhes);
+
+      if (!precisaGravar(mudou, anterior?.atualizado_em ?? null, agora)) {
+        continue;
+      }
+
       comandos.push(
         db
           .prepare(

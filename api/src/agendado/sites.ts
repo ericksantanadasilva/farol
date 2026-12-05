@@ -1,5 +1,6 @@
 import { testarUrl } from '../http/testar';
 import { avaliarHttp, respostaOk } from '../regras/http';
+import { precisaGravar } from '../regras/gravacao';
 
 interface LinhaSite {
   fonte_id: string;
@@ -9,6 +10,8 @@ interface LinhaSite {
   sucessos_seguidos: number | null;
   problema_desde: string | null;
   incidente_id: string | null;
+  estado: string | null;
+  atualizado_em: string | null;
 }
 
 export async function verificarSites(
@@ -19,7 +22,7 @@ export async function verificarSites(
   const { results: sites } = await db
     .prepare(
       `SELECT f.id AS fonte_id, f.url,
-         r.id AS recurso_id, r.falhas_seguidas, r.sucessos_seguidos, r.problema_desde,
+         r.id AS recurso_id, r.estado, r.atualizado_em, r.falhas_seguidas, r.sucessos_seguidos, r.problema_desde,
          (SELECT i.id FROM incidentes i
           WHERE i.recurso_id = r.id AND i.resolvido_em IS NULL) AS incidente_id
        FROM fontes f
@@ -54,7 +57,14 @@ export async function verificarSites(
     const detalhes = JSON.stringify(teste);
     const recursoId = site.recurso_id ?? novoId();
 
-    if (site.recurso_id) {
+    const emProblema =
+      decisao.problemaDesde !== null ||
+      decisao.falhasSeguidas > 0 ||
+      (site.falhas_seguidas ?? 0) > 0;
+    const mudou = decisao.estado !== site.estado || emProblema;
+    const gravar = precisaGravar(mudou, site.atualizado_em, agora);
+
+    if (site.recurso_id && gravar) {
       comandos.push(
         db
           .prepare(
@@ -72,7 +82,7 @@ export async function verificarSites(
             recursoId,
           ),
       );
-    } else {
+    } else if (!site.recurso_id) {
       comandos.push(
         db
           .prepare(
@@ -93,11 +103,13 @@ export async function verificarSites(
       );
     }
 
-    comandos.push(
-      db
-        .prepare('UPDATE fontes SET ultimo_sinal_em = ? WHERE id = ?')
-        .bind(quando, site.fonte_id),
-    );
+    if (gravar) {
+      comandos.push(
+        db
+          .prepare('UPDATE fontes SET ultimo_sinal_em = ? WHERE id = ?')
+          .bind(quando, site.fonte_id),
+      );
+    }
 
     if (decisao.resolver && site.incidente_id) {
       comandos.push(
@@ -119,6 +131,8 @@ export async function verificarSites(
     }
   });
 
-  await db.batch(comandos);
+  if (comandos.length > 0) {
+    await db.batch(comandos);
+  }
   console.log(`Sites: ${sites.length} testados`);
 }
