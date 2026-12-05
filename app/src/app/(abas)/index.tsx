@@ -86,6 +86,7 @@ export default function Mapa() {
   return (
     <TelaHud>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{ gap: 10, paddingTop: 8, paddingBottom: 24 }}
         refreshControl={
           <RefreshControl

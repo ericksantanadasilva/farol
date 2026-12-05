@@ -368,9 +368,9 @@ export default function Fonte() {
             disabled={arquivarFonte.isPending}
             onPress={async () => {
               const confirmou = await confirmar({
-                titulo: 'Arquivar fonte?',
+                titulo: 'Remover fonte?',
                 mensagem: `${data.fonte.nome} sai do Mapa e deixa de gerar alertas. Os alertas abertos são resolvidos sem notificação.`,
-                textoConfirmar: 'Arquivar',
+                textoConfirmar: 'Remover',
                 destrutivo: true,
               });
               if (confirmou) {
@@ -386,7 +386,7 @@ export default function Fonte() {
                 fontSize: 18,
               }}
             >
-              {arquivarFonte.isPending ? 'ARQUIVANDO...' : 'ARQUIVAR FONTE'}
+              {arquivarFonte.isPending ? 'REMOVENDO...' : 'REMOVER FONTE'}
             </Text>
           </Pressable>
 
