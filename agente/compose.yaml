@@ -10,8 +10,7 @@ services:
     restart: unless-stopped
 
   agente:
-    build: .
-    image: farol-agente:dev
+    image: ghcr.io/ericksantanadasilva/farol-agente:latest
     environment:
       FAROL_DOCKER_URL: http://proxy:2375
       FAROL_API_URL: https://farol-api.ericksantana.workers.dev
