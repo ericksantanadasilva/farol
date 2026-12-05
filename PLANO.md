@@ -216,21 +216,26 @@ Cada etapa termina com um teste e pelo menos um commit.
 - Diálogos de confirmação no tema do app
 - Aba principal renomeada para Painel, com faixa de objetivo mostrando o alerta mais grave
 - ESLint configurado no app
+- Bloqueio com biometria ou trava do celular (rebloqueia após 1 min fora do app)
+- Tela de acesso no estilo HUD, sem pedir biometria logo após o login
+- Notificações com o nome do recurso
+- Avisos e confirmações no tema do app (sem Alert nativo)
+- Botão de copiar o token e geração de token novo para VPS (build de desenvolvimento novo)
+- Etapa 11 concluída
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
-**Próximo:** telas do app no estilo HUD (etapa 11).
+**Próximo:**
 
-1. Bloqueio com biometria/PIN (expo-local-authentication)
-2. Tela de acesso no estilo HUD, corrigindo o teclado, e teste do Sair
-3. Botão de copiar o token (expo-clipboard, exige build novo) e tela para gerar um token novo
-4. Nome do recurso na mensagem da notificação (api/src/regras/mensagens.ts)
-5. Avisos de erro no tema do app, no lugar dos Alert que sobraram
-6. Ajustes visuais: "desde há", nomes longos com reticências
-7. Ideias guardadas: minimapa com rota de GPS e estatísticas (disponibilidade, sequência sem alerta)
+Etapa 12 — entrega
 
-- Botão de copiar o token do agente (expo-clipboard, exige build novo)
-- Diálogos de confirmação no tema do app, no lugar dos Alert nativos
+1. Limitar tentativas de login com a chave de acesso
+2. Imagem do agente publicada no GitHub (ARM e x86), para instalar sem clonar o repositório
+3. Medir os limites do plano gratuito (gravações no D1 por VPS)
+4. README com diagrama da arquitetura e prints
+5. Modo de demonstração (para recrutadores verem o app sem acesso à API real)
+6. Repositório público
+   Ideias guardadas: minimapa com rota de GPS, estatísticas, monitor externo da API ("quem vigia o vigia")
 
 ## Pendências
 
