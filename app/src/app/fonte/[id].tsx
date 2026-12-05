@@ -17,6 +17,8 @@ import type { DetalheFonte, RecursoDetalhe } from '../../tipos';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSessao } from '../../SessaoContexto';
 import { useAvisar, useConfirmar } from '../../ConfirmacaoContexto';
+import { useState } from 'react';
+import { InstalarAgente } from '../../hud/InstalarAgente';
 
 interface PropsLinha {
   recurso: RecursoDetalhe;
@@ -87,6 +89,10 @@ function LinhaRecurso({ recurso, onAlternar }: PropsLinha) {
   );
 }
 
+function daquiAUmaHora() {
+  return new Date(Date.now() + 60 * 60 * 1000).toISOString();
+}
+
 export default function Fonte() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isPending, isError, error } = useConsulta<DetalheFonte>(
@@ -107,6 +113,15 @@ export default function Fonte() {
       clienteQuery.invalidateQueries({ queryKey: ['status'] });
       router.back();
     },
+  });
+
+  const [novoToken, setNovoToken] = useState<string | null>(null);
+
+  const gerarToken = useMutation({
+    mutationFn: () =>
+      enviar<{ token: string }>(sessao!, 'POST', `/fontes/${id}/token`),
+    onSuccess: (resposta) => setNovoToken(resposta.token),
+    onError: mostrarErro,
   });
 
   const atualizar = [['fonte', id], ['status']];
@@ -150,12 +165,21 @@ export default function Fonte() {
       pausar.mutate(null, { onError: mostrarErro });
       return;
     }
-    const umaHora = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    pausar.mutate(umaHora, { onError: mostrarErro });
+    pausar.mutate(daquiAUmaHora(), { onError: mostrarErro });
   }
 
   const ativos = data?.recursos.filter((r) => !r.arquivado) ?? [];
   const arquivados = data?.recursos.filter((r) => r.arquivado) ?? [];
+
+  if (novoToken) {
+    return (
+      <InstalarAgente
+        token={novoToken}
+        aviso="O token antigo parou de valer. O agente desta VPS só volta a enviar dados depois que você trocar a linha abaixo."
+        aoConcluir={() => setNovoToken(null)}
+      />
+    );
+  }
 
   return (
     <TelaHud escurecer>
@@ -311,6 +335,34 @@ export default function Fonte() {
                 : 'PAUSAR ALERTAS POR 1 H'}
             </Text>
           </Pressable>
+
+          {data.fonte.tipo === 'vps' && (
+            <Pressable
+              disabled={gerarToken.isPending}
+              onPress={async () => {
+                const confirmou = await confirmar({
+                  titulo: 'Gerar novo token?',
+                  mensagem: `O token atual de ${data.fonte.nome} para de valer na hora. O agente só volta a enviar dados depois que você atualizar o agente.env na VPS.`,
+                  textoConfirmar: 'Gerar',
+                  destrutivo: true,
+                });
+                if (confirmou) {
+                  gerarToken.mutate();
+                }
+              }}
+              style={{ alignItems: 'center', paddingVertical: 14 }}
+            >
+              <Text
+                style={{
+                  color: cores.aviso,
+                  fontFamily: fontes.hud,
+                  fontSize: 18,
+                }}
+              >
+                {gerarToken.isPending ? 'GERANDO...' : 'GERAR NOVO TOKEN'}
+              </Text>
+            </Pressable>
+          )}
 
           <Pressable
             disabled={arquivarFonte.isPending}

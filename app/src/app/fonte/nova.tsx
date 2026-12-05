@@ -15,6 +15,7 @@ import { TelaHud } from '../../hud/TelaHud';
 import { Campo } from '../../hud/Campo';
 import { Botao } from '../../hud/Botao';
 import type { Ambiente, FonteCriada, NovaFonte } from '../../tipos';
+import { InstalarAgente } from '../../hud/InstalarAgente';
 
 interface Opcao<T> {
   valor: T;
@@ -102,73 +103,12 @@ function Resultado({ criada }: { criada: FonteCriada }) {
     );
   }
 
-  const linha = `FAROL_API_TOKEN=${criada.token}`;
-
   return (
-    <TelaHud>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        <Text
-          style={{
-            color: cores.texto,
-            fontFamily: fontes.hudTitulo,
-            fontSize: 40,
-          }}
-        >
-          INSTALAR AGENTE
-        </Text>
-        <Text
-          style={{
-            color: cores.aviso,
-            fontFamily: fontes.textoForte,
-            fontSize: 15,
-          }}
-        >
-          A VPS {criada.nome} foi cadastrada. O token abaixo aparece só agora:
-          copie antes de sair desta tela.
-        </Text>
-
-        <Text
-          style={{ color: cores.texto, fontFamily: fontes.texto, fontSize: 15 }}
-        >
-          1. Na VPS, crie o arquivo ~/.farol/agente.env com esta linha (toque e
-          segure para copiar):
-        </Text>
-        <Text
-          selectable
-          style={{
-            color: cores.texto,
-            backgroundColor: cores.campo,
-            fontFamily: 'monospace',
-            fontSize: 13,
-            padding: 12,
-          }}
-        >
-          {linha}
-        </Text>
-
-        <Text
-          style={{ color: cores.texto, fontFamily: fontes.texto, fontSize: 15 }}
-        >
-          2. Proteja o arquivo: chmod 600 ~/.farol/agente.env
-        </Text>
-        <Text
-          style={{ color: cores.texto, fontFamily: fontes.texto, fontSize: 15 }}
-        >
-          3. Na pasta agente do repositório, rode: docker compose up -d
-        </Text>
-        <Text
-          style={{
-            color: cores.textoFraco,
-            fontFamily: fontes.texto,
-            fontSize: 13,
-          }}
-        >
-          Em até um minuto a VPS aparece no Mapa com os containers.
-        </Text>
-
-        <Botao texto="CONCLUÍDO" onPress={() => router.back()} />
-      </ScrollView>
-    </TelaHud>
+    <InstalarAgente
+      token={criada.token}
+      aviso={`A VPS ${criada.nome} foi cadastrada. O token abaixo aparece só agora: copie antes de sair desta tela.`}
+      aoConcluir={() => router.back()}
+    />
   );
 }
 
