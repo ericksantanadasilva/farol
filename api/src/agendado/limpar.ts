@@ -1,4 +1,5 @@
 import { horaDeLimpar, inicioDaRetencao } from '../regras/retencao';
+import { janelaDe } from '../seguranca/limite';
 
 export async function limparHistorico(
   db: D1Database,
@@ -19,5 +20,11 @@ export async function limparHistorico(
     console.log(
       `Limpeza: ${resultado.meta.changes} incidentes antigos apagados`,
     );
+
+    const umaHoraAtras = new Date(agora.getTime() - 60 * 60 * 1000);
+    await db
+      .prepare('DELETE FROM tentativas_login WHERE janela < ?')
+      .bind(janelaDe(umaHoraAtras))
+      .run();
   }
 }

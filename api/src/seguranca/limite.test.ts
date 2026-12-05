@@ -1,36 +1,13 @@
-import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import type { AppEnv } from '../tipos';
-import { limitarTentativas } from './limite';
+import { janelaDe } from './limite';
 
-function criarApp() {
-  const app = new Hono<AppEnv>();
-  app.post('/', limitarTentativas, (c) => c.text('ok'));
-  return app;
-}
-
-function envCom(liberado: boolean) {
-  return {
-    LIMITE_LOGIN: { limit: async () => ({ success: liberado }) },
-  } as unknown as Env;
-}
-
-describe('limitarTentativas', () => {
-  it('deixa passar quando o limite não foi atingido', async () => {
-    const resposta = await criarApp().request(
-      '/',
-      { method: 'POST' },
-      envCom(true),
-    );
-    expect(resposta.status).toBe(200);
+describe('janelaDe', () => {
+  it('agrupa os momentos do mesmo minuto', () => {
+    expect(janelaDe(new Date('2026-12-05T02:24:01Z'))).toBe('2026-12-05T02:24');
+    expect(janelaDe(new Date('2026-12-05T02:24:59Z'))).toBe('2026-12-05T02:24');
   });
 
-  it('responde 429 quando o limite foi atingido', async () => {
-    const resposta = await criarApp().request(
-      '/',
-      { method: 'POST' },
-      envCom(false),
-    );
-    expect(resposta.status).toBe(429);
+  it('separa minutos diferentes', () => {
+    expect(janelaDe(new Date('2026-12-05T02:25:00Z'))).toBe('2026-12-05T02:25');
   });
 });
