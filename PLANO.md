@@ -237,6 +237,7 @@ Etapa 12 — entrega
 5. Repositório público
    Ideias guardadas: minimapa com rota de GPS, estatísticas, monitor externo da API ("quem vigia o vigia")
    - Remover recursos arquivados (preservando o nome no histórico de incidentes)
+   - Detalhe de site com painel próprio (status, código HTTP, tempo de resposta, falhas seguidas) no lugar do card "principal"
 
 ## Pendências
 
@@ -245,3 +246,4 @@ Propostas abaixo ainda **não foram aprovadas**.
 - **Quem vigia o vigia:** escolher um serviço externo simples que avise se a API ou a tarefa agendada parar. Verificar só `/health` não prova que a tarefa está rodando.
 - **Recuperação de containers e disco:** definir quantas leituras boas confirmam a recuperação de um container, e quando avisar a do disco.
 - **Nome definitivo.**
+- Limitação conhecida: no sistema da Xiaomi (testado no Poco X5), a tela de PIN do Android aparece com fundo branco e texto claro. No Motorola fica normal. Não é desenhada pelo app.
