@@ -6,6 +6,7 @@ import { textosIguais } from '../seguranca/comparar';
 import { gerarId, gerarToken, hashToken } from '../seguranca/tokens';
 import type { AppEnv } from '../tipos';
 import { autenticarAparelho } from './autenticar';
+import { limitarTentativas } from '../seguranca/limite';
 
 const novaSessaoSchema = z.object({
   chave: z.string().min(1).max(200),
@@ -16,6 +17,7 @@ export const sessoes = new Hono<AppEnv>();
 
 sessoes.post(
   '/',
+  limitarTentativas,
   bodyLimit({ maxSize: 2 * 1024 }),
   zValidator('json', novaSessaoSchema),
   async (c) => {
