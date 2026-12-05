@@ -222,6 +222,7 @@ Cada etapa termina com um teste e pelo menos um commit.
 - Avisos e confirmações no tema do app (sem Alert nativo)
 - Botão de copiar o token e geração de token novo para VPS (build de desenvolvimento novo)
 - Etapa 11 concluída
+- Limite de 5 tentativas de login por minuto por IP, com contagem no D1 (o limitador nativo da Cloudflare não bloqueou nos testes)
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
@@ -229,13 +230,13 @@ Cada etapa termina com um teste e pelo menos um commit.
 
 Etapa 12 — entrega
 
-1. Limitar tentativas de login com a chave de acesso
-2. Imagem do agente publicada no GitHub (ARM e x86), para instalar sem clonar o repositório
-3. Medir os limites do plano gratuito (gravações no D1 por VPS)
-4. README com diagrama da arquitetura e prints
-5. Modo de demonstração (para recrutadores verem o app sem acesso à API real)
-6. Repositório público
+1. Imagem do agente publicada no GitHub (ARM e x86), para instalar sem clonar o repositório
+2. Medir os limites do plano gratuito (gravações no D1 por VPS)
+3. README com diagrama da arquitetura e prints
+4. Modo de demonstração (para recrutadores verem o app sem acesso à API real)
+5. Repositório público
    Ideias guardadas: minimapa com rota de GPS, estatísticas, monitor externo da API ("quem vigia o vigia")
+   - Remover recursos arquivados (preservando o nome no histórico de incidentes)
 
 ## Pendências
 
