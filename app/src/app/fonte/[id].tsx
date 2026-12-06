@@ -19,6 +19,7 @@ import { useSessao } from '../../SessaoContexto';
 import { useAvisar, useConfirmar } from '../../ConfirmacaoContexto';
 import { useState } from 'react';
 import { InstalarAgente } from '../../hud/InstalarAgente';
+import { PainelSite } from '../../hud/PainelSite';
 
 interface PropsLinha {
   recurso: RecursoDetalhe;
@@ -271,22 +272,28 @@ export default function Fonte() {
             </View>
           )}
 
-          <Text
-            style={{
-              color: cores.textoFraco,
-              fontFamily: fontes.hud,
-              fontSize: 16,
-            }}
-          >
-            RECURSOS · {data.incidentesAbertos.length} ALERTAS ABERTOS
-          </Text>
-          {ativos.map((r) => (
-            <LinhaRecurso
-              key={r.id}
-              recurso={r}
-              onAlternar={() => confirmarAlternancia(r)}
-            />
-          ))}
+          {data.fonte.tipo === 'http' && ativos[0] ? (
+            <PainelSite recurso={ativos[0]} />
+          ) : (
+            <>
+              <Text
+                style={{
+                  color: cores.textoFraco,
+                  fontFamily: fontes.hud,
+                  fontSize: 16,
+                }}
+              >
+                RECURSOS · {data.incidentesAbertos.length} ALERTAS ABERTOS
+              </Text>
+              {ativos.map((r) => (
+                <LinhaRecurso
+                  key={r.id}
+                  recurso={r}
+                  onAlternar={() => confirmarAlternancia(r)}
+                />
+              ))}
+            </>
+          )}
 
           {arquivados.length > 0 && (
             <>
