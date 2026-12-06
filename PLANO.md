@@ -228,6 +228,9 @@ Cada etapa termina com um teste e pelo menos um commit.
 - Limites do plano gratuito medidos: gravações no D1 eram ~48% do limite diário; com a gravação só quando muda (ou a cada 10 min), caíram para ~6,5%. Requisições ~3%, CPU mediana 3 ms
 - Painel próprio no detalhe de sites
 - Remover recursos arquivados, preservando o nome no histórico
+- Build de produção (APK) no Poco, com splash screen e EAS Update (runtime version por fingerprint)
+- Atualizações do app publicadas pelo GitHub Actions (workflow manual "Atualização do app"), porque o compilador do Hermes não roda na VPS ARM
+- Versão e atualização em uso aparecem no fim dos Ajustes
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
@@ -235,15 +238,10 @@ Cada etapa termina com um teste e pelo menos um commit.
 
 Etapa 12 — entrega
 
-1. Medir os limites do plano gratuito (gravações no D1 por VPS)
-2. README com diagrama da arquitetura e prints
-3. Modo de demonstração (para recrutadores verem o app sem acesso à API real)
-4. Repositório público
+1. README com diagrama da arquitetura e prints
+2. Modo de demonstração (para recrutadores verem o app sem acesso à API real)
+3. Repositório público
    Ideias guardadas: minimapa com rota de GPS, estatísticas, monitor externo da API ("quem vigia o vigia")
-   - Remover recursos arquivados (preservando o nome no histórico de incidentes)
-   - Detalhe de site com painel próprio (status, código HTTP, tempo de resposta, falhas seguidas) no lugar do card "principal"
-   - Acabamento para o build de produção: splash screen com o logo no fundo escuro, segurando até as fontes carregarem
-   - EAS Update no build de produção (expo-updates), para mandar mudanças de JavaScript sem novo build
 
 ## Pendências
 
