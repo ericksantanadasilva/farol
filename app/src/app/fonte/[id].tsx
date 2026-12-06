@@ -24,9 +24,10 @@ import { PainelSite } from '../../hud/PainelSite';
 interface PropsLinha {
   recurso: RecursoDetalhe;
   onAlternar: () => void;
+  onRemover?: () => void;
 }
 
-function LinhaRecurso({ recurso, onAlternar }: PropsLinha) {
+function LinhaRecurso({ recurso, onAlternar, onRemover }: PropsLinha) {
   const { texto, cor } = rotuloEstado(recurso);
   return (
     <View
@@ -85,6 +86,20 @@ function LinhaRecurso({ recurso, onAlternar }: PropsLinha) {
             {recurso.arquivado ? 'Reativar' : 'Arquivar'}
           </Text>
         </Pressable>
+
+        {recurso.arquivado && onRemover && (
+          <Pressable onPress={onRemover} hitSlop={10}>
+            <Text
+              style={{
+                color: cores.critico,
+                fontFamily: fontes.texto,
+                fontSize: 12,
+              }}
+            >
+              Remover
+            </Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -140,6 +155,24 @@ export default function Fonte() {
       }),
     atualizar,
   );
+
+  const removerRecurso = useAcao<RecursoDetalhe>(
+    (sessao, recurso) => enviar(sessao, 'DELETE', `/recursos/${recurso.id}`),
+    atualizar,
+  );
+
+  async function confirmarRemocaoRecurso(recurso: RecursoDetalhe) {
+    const confirmou = await confirmar({
+      titulo: `Remover ${recurso.nome}?`,
+      mensagem:
+        'Ele sai da lista de vez, e os alertas antigos dele continuam no Histórico. Se o container ainda existir na VPS, ele volta como novo no próximo relatório.',
+      textoConfirmar: 'Remover',
+      destrutivo: true,
+    });
+    if (confirmou) {
+      removerRecurso.mutate(recurso, { onError: mostrarErro });
+    }
+  }
 
   function mostrarErro(erro: Error) {
     avisar('Não deu certo', erro.message);
@@ -311,6 +344,7 @@ export default function Fonte() {
                   key={r.id}
                   recurso={r}
                   onAlternar={() => confirmarAlternancia(r)}
+                  onRemover={() => confirmarRemocaoRecurso(r)}
                 />
               ))}
             </>
