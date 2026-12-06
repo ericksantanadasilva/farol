@@ -36,7 +36,8 @@ incidentes.get('/', zValidator('query', consultaSchema), async (c) => {
 
   const { results } = await c.env.DB.prepare(
     `SELECT i.id, i.motivo, i.gravidade, i.aberto_em, i.resolvido_em,
-       f.id AS fonte_id, f.nome AS fonte_nome, r.nome AS recurso_nome
+       f.id AS fonte_id, f.nome AS fonte_nome,
+       COALESCE(r.nome, i.recurso_nome) AS recurso_nome
      FROM incidentes i
      JOIN fontes f ON f.id = i.fonte_id
      LEFT JOIN recursos r ON r.id = i.recurso_id

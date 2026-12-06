@@ -51,3 +51,32 @@ recursos.patch(
     return c.body(null, 204);
   },
 );
+
+recursos.delete('/:id', async (c) => {
+  const id = c.req.param('id');
+  const db = c.env.DB;
+
+  const recurso = await db
+    .prepare(
+      'SELECT nome FROM recursos WHERE id = ? AND arquivado_em IS NOT NULL',
+    )
+    .bind(id)
+    .first<{ nome: string }>();
+
+  if (!recurso) {
+    return c.json({ erro: 'recurso não encontrado ou não arquivado' }, 404);
+  }
+
+  await db.batch([
+    db
+      .prepare(
+        'UPDATE incidentes SET recurso_nome = ?, recurso_id = NULL WHERE recurso_id = ?',
+      )
+      .bind(recurso.nome, id),
+    db
+      .prepare('DELETE FROM recursos WHERE id = ? AND arquivado_em IS NOT NULL')
+      .bind(id),
+  ]);
+
+  return c.body(null, 204);
+});
