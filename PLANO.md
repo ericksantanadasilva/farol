@@ -225,6 +225,9 @@ Cada etapa termina com um teste e pelo menos um commit.
 - Limite de 5 tentativas de login por minuto por IP, com contagem no D1 (o limitador nativo da Cloudflare não bloqueou nos testes)
 - CI/CD: GitHub Actions publica a imagem do agente (amd64 e arm64) em ghcr.io/ericksantanadasilva/farol-agente, com os testes rodando no build
 - VPS Oracle usando a imagem publicada
+- Limites do plano gratuito medidos: gravações no D1 eram ~48% do limite diário; com a gravação só quando muda (ou a cada 10 min), caíram para ~6,5%. Requisições ~3%, CPU mediana 3 ms
+- Painel próprio no detalhe de sites
+- Remover recursos arquivados, preservando o nome no histórico
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
