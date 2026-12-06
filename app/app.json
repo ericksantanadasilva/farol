@@ -38,6 +38,15 @@
         {
           "faceIDPermission": "O Farol usa o Face ID para proteger o acesso ao app."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/adaptive-foreground.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FF7A8A"
+        }
       ]
     ],
     "experiments": {

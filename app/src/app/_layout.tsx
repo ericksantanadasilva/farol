@@ -15,6 +15,9 @@ import { SessaoProvider, useSessao } from '../SessaoContexto';
 import { ConfirmacaoProvider } from '../ConfirmacaoContexto';
 import { BloqueioProvider, useBloqueio } from '../BloqueioContexto';
 import { TelaBloqueio } from '../TelaBloqueio';
+import * as SplashScreen from 'expo-splash-screen';
+
+SplashScreen.preventAutoHideAsync();
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -28,6 +31,12 @@ Notifications.setNotificationHandler({
 function Rotas() {
   const { sessao, carregando } = useSessao();
   const { bloqueado } = useBloqueio();
+
+  useEffect(() => {
+    if (!carregando) {
+      SplashScreen.hideAsync();
+    }
+  }, [carregando]);
 
   if (carregando) {
     return null;
