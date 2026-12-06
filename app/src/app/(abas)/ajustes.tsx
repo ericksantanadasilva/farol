@@ -10,6 +10,8 @@ import { useSessao } from '../../SessaoContexto';
 import { useAvisar, useConfirmar } from '../../ConfirmacaoContexto';
 import { tempoRelativo } from '../../tempo';
 import type { Ajustes as AjustesApi, Aparelho } from '../../tipos';
+import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 
 function Secao({ titulo }: { titulo: string }) {
   return (
@@ -217,6 +219,21 @@ export default function Ajustes() {
               onPress={confirmarSaida}
             />
           </View>
+
+          <Text
+            style={{
+              color: cores.textoFraco,
+              fontFamily: fontes.texto,
+              fontSize: 12,
+              textAlign: 'center',
+              marginTop: 16,
+            }}
+          >
+            Farol {Constants.expoConfig?.version} ·{' '}
+            {Updates.updateId
+              ? `atualização ${Updates.updateId.slice(0, 8)}`
+              : 'código do build'}
+          </Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </TelaHud>
