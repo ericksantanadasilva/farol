@@ -1,0 +1,37 @@
+name: Atualização do app
+
+on:
+  workflow_dispatch:
+    inputs:
+      mensagem:
+        description: 'O que mudou nesta atualização'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - run: npm ci
+
+      - run: npx tsc --noEmit
+
+      - run: npm run lint
+
+      - run: npx eas-cli update --channel production --platform android --environment production --message "$MENSAGEM" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MENSAGEM: ${{ inputs.mensagem }}
