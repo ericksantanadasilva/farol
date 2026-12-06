@@ -242,6 +242,8 @@ Etapa 12 — entrega
    Ideias guardadas: minimapa com rota de GPS, estatísticas, monitor externo da API ("quem vigia o vigia")
    - Remover recursos arquivados (preservando o nome no histórico de incidentes)
    - Detalhe de site com painel próprio (status, código HTTP, tempo de resposta, falhas seguidas) no lugar do card "principal"
+   - Acabamento para o build de produção: splash screen com o logo no fundo escuro, segurando até as fontes carregarem
+   - EAS Update no build de produção (expo-updates), para mandar mudanças de JavaScript sem novo build
 
 ## Pendências
 
