@@ -231,6 +231,7 @@ Cada etapa termina com um teste e pelo menos um commit.
 - Build de produção (APK) no Poco, com splash screen e EAS Update (runtime version por fingerprint)
 - Atualizações do app publicadas pelo GitHub Actions (workflow manual "Atualização do app"), porque o compilador do Hermes não roda na VPS ARM
 - Versão e atualização em uso aparecem no fim dos Ajustes
+- "Quem vigia o vigia": o cron avisa o healthchecks.io a cada execução (e /fail ao quebrar); sem batimentos por 6 min, o aviso chega pelo Telegram, sem depender do Farol
 
 **Falta no agente:** construir a imagem definitiva a partir do GitHub.
 
@@ -247,7 +248,6 @@ Etapa 12 — entrega
 
 Propostas abaixo ainda **não foram aprovadas**.
 
-- **Quem vigia o vigia:** escolher um serviço externo simples que avise se a API ou a tarefa agendada parar. Verificar só `/health` não prova que a tarefa está rodando.
 - **Recuperação de containers e disco:** definir quantas leituras boas confirmam a recuperação de um container, e quando avisar a do disco.
 - **Nome definitivo.**
 - Limitação conhecida: no sistema da Xiaomi (testado no Poco X5), a tela de PIN do Android aparece com fundo branco e texto claro. No Motorola fica normal. Não é desenhada pelo app.
