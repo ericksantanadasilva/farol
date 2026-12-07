@@ -18,6 +18,7 @@ import { incidentes } from './app/incidentes';
 import { ajustes } from './app/ajustes';
 import { recursos } from './app/recursos';
 import { limparHistorico } from './agendado/limpar';
+import { avisarVigia } from './agendado/vigia';
 
 const app = new Hono<AppEnv>();
 
@@ -67,10 +68,16 @@ export default {
     ctx.waitUntil(
       (async () => {
         const agora = new Date();
-        await verificarSinais(env.DB, agora, gerarId);
-        await verificarSites(env.DB, agora, gerarId);
-        await notificar(env.DB, agora, env.EXPO_ACCESS_TOKEN);
-        await limparHistorico(env.DB, agora);
+        try {
+          await verificarSinais(env.DB, agora, gerarId);
+          await verificarSites(env.DB, agora, gerarId);
+          await notificar(env.DB, agora, env.EXPO_ACCESS_TOKEN);
+          await limparHistorico(env.DB, agora);
+          await avisarVigia(env.HEALTHCHECK_URL);
+        } catch (erro) {
+          await avisarVigia(env.HEALTHCHECK_URL, true);
+          throw erro;
+        }
       })(),
     );
   },
