@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  Text,
+} from 'react-native';
 import { useBloqueio } from '../BloqueioContexto';
 import { cores, fontes } from '../estilos';
 import { Botao } from '../hud/Botao';
@@ -8,7 +13,7 @@ import { TelaHud } from '../hud/TelaHud';
 import { useSessao } from '../SessaoContexto';
 
 export default function Acesso() {
-  const { entrar } = useSessao();
+  const { entrar, entrarDemo } = useSessao();
   const { liberar } = useBloqueio();
   const [apiUrl, setApiUrl] = useState('https://');
   const [chave, setChave] = useState('');
@@ -103,6 +108,24 @@ export default function Acesso() {
             onPress={autorizar}
             carregando={enviando}
           />
+
+          <Pressable
+            onPress={() => {
+              liberar();
+              entrarDemo();
+            }}
+            style={{ alignItems: 'center', paddingVertical: 14 }}
+          >
+            <Text
+              style={{
+                color: cores.textoFraco,
+                fontFamily: fontes.hud,
+                fontSize: 16,
+              }}
+            >
+              VER DEMONSTRAÇÃO
+            </Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </TelaHud>

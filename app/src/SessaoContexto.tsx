@@ -14,6 +14,7 @@ import {
 } from './api';
 import { obterTokenPush } from './push';
 import { apagarSessao, lerSessao, salvarSessao, type Sessao } from './sessao';
+import { API_DEMO, ehDemo } from './demo/respostas';
 
 interface ValorSessao {
   sessao: Sessao | null;
@@ -21,6 +22,8 @@ interface ValorSessao {
   pushAtivo: boolean | null;
   entrar: (apiUrl: string, chave: string, nome: string) => Promise<void>;
   sair: () => Promise<void>;
+  emDemo: boolean;
+  entrarDemo: () => Promise<void>;
 }
 
 const Contexto = createContext<ValorSessao | null>(null);
@@ -47,7 +50,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!sessao) {
+    if (!sessao || ehDemo(sessao)) {
       return;
     }
     ativarPush(sessao)
@@ -64,8 +67,15 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     setSessao(nova);
   }
 
+  async function entrarDemo() {
+    const nova = { apiUrl: API_DEMO, token: 'demo' };
+    await salvarSessao(nova);
+    setPushAtivo(null);
+    setSessao(nova);
+  }
+
   async function sair() {
-    if (sessao) {
+    if (sessao && !ehDemo(sessao)) {
       await encerrarSessao(sessao).catch(() => {});
     }
     await apagarSessao();
@@ -73,8 +83,20 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     setSessao(null);
   }
 
+  const emDemo = sessao !== null && ehDemo(sessao);
+
   return (
-    <Contexto.Provider value={{ sessao, carregando, pushAtivo, entrar, sair }}>
+    <Contexto.Provider
+      value={{
+        sessao,
+        carregando,
+        pushAtivo: emDemo ? false : pushAtivo,
+        entrar,
+        entrarDemo,
+        sair,
+        emDemo,
+      }}
+    >
       {children}
     </Contexto.Provider>
   );
