@@ -1,4 +1,5 @@
 import type { Sessao } from './sessao';
+import { buscarDemo, ehDemo } from './demo/respostas';
 
 const TIMEOUT_MS = 10_000;
 
@@ -74,6 +75,14 @@ export class ErroApi extends Error {
 }
 
 export async function buscar<T>(sessao: Sessao, caminho: string): Promise<T> {
+  if (ehDemo(sessao)) {
+    const dados = buscarDemo(caminho);
+    if (dados === null) {
+      throw new ErroApi(404, 'Não existe na demonstração.');
+    }
+    return dados as T;
+  }
+
   const resposta = await requisitar(`${sessao.apiUrl}${caminho}`, {
     headers: { Authorization: `Bearer ${sessao.token}` },
   });
@@ -98,6 +107,10 @@ export async function enviar<T = null>(
   caminho: string,
   corpo?: unknown,
 ): Promise<T> {
+  if (ehDemo(sessao)) {
+    throw new ErroApi(0, 'Na demonstração, nada é salvo.');
+  }
+
   const comCorpo = corpo !== undefined;
   const resposta = await requisitar(`${sessao.apiUrl}${caminho}`, {
     method: metodo,
