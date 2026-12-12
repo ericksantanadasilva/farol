@@ -234,6 +234,8 @@ Cada etapa termina com um teste e pelo menos um commit.
 - "Quem vigia o vigia": o cron avisa o healthchecks.io a cada execução (e /fail ao quebrar); sem batimentos por 6 min, o aviso chega pelo Telegram, sem depender do Farol
 - Modo de demonstração: botão no acesso, dados de exemplo no próprio app, ações bloqueadas e faixa de aviso (também na produção, pelo EAS Update)
 - README com arquitetura, decisões técnicas e prints; licença MIT
+- Repositório público, com histórico revisado (nenhum segredo commitado) e release v1.0.0 com o APK de demonstração
+- Etapa 12 concluída: primeira versão do Farol entregue
 
 **Próximo:**
 
