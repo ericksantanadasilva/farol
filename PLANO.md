@@ -232,22 +232,35 @@ Cada etapa termina com um teste e pelo menos um commit.
 - Atualizações do app publicadas pelo GitHub Actions (workflow manual "Atualização do app"), porque o compilador do Hermes não roda na VPS ARM
 - Versão e atualização em uso aparecem no fim dos Ajustes
 - "Quem vigia o vigia": o cron avisa o healthchecks.io a cada execução (e /fail ao quebrar); sem batimentos por 6 min, o aviso chega pelo Telegram, sem depender do Farol
-
-**Falta no agente:** construir a imagem definitiva a partir do GitHub.
+- Modo de demonstração: botão no acesso, dados de exemplo no próprio app, ações bloqueadas e faixa de aviso (também na produção, pelo EAS Update)
+- README com arquitetura, decisões técnicas e prints; licença MIT
 
 **Próximo:**
 
 Etapa 12 — entrega
 
-1. README com diagrama da arquitetura e prints
-2. Modo de demonstração (para recrutadores verem o app sem acesso à API real)
-3. Repositório público
-   Ideias guardadas: minimapa com rota de GPS, estatísticas, monitor externo da API ("quem vigia o vigia")
+1. Repositório público: revisar segredos no histórico do Git e o `.gitignore`, publicar a release com o APK de demonstração
+
+Manutenção
+
+- Atualizar os pacotes do SDK 58 (npx expo install --fix) e fazer novos builds de desenvolvimento e produção
+
+Opcionais
+
+- Códigos HTTP aceitos por site (para APIs que respondem 401 de propósito)
+- Contrato compartilhado entre o agente e a API
+- Histórico no estilo de notificações
+- Texto "verificado há" dos sites (pode mostrar até 10 min)
+
+Ideias guardadas: minimapa com rota de GPS, estatísticas (disponibilidade em 7 dias, maior sequência sem alerta)
 
 ## Pendências
 
 Propostas abaixo ainda **não foram aprovadas**.
 
-- **Recuperação de containers e disco:** definir quantas leituras boas confirmam a recuperação de um container, e quando avisar a do disco.
+- **Recuperação de containers e disco:** decidido na implementação. Container recuperado na primeira leitura boa; disco quando cai 5 pontos abaixo do limite.
 - **Nome definitivo.**
-- Limitação conhecida: no sistema da Xiaomi (testado no Poco X5), a tela de PIN do Android aparece com fundo branco e texto claro. No Motorola fica normal. Não é desenhada pelo app.
+
+## Limitações conhecidas
+
+- No sistema da Xiaomi (testado no Poco X5), a tela de PIN do Android aparece com fundo branco e texto claro. No Motorola fica normal. Não é desenhada pelo app.
