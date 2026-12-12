@@ -8,6 +8,9 @@ Monitor pessoal de VPS, containers Docker e sites, com app Android e alertas pus
   <img src="docs/prints/painel.png" width="220" alt="Painel com a faixa de alerta" />
   <img src="docs/prints/detalhe-vps.png" width="220" alt="Detalhe de uma VPS" />
   <img src="docs/prints/historico.png" width="220" alt="Histórico de incidentes" />
+</p>
+
+<p align="center">
   <img src="docs/prints/notificacao.png" width="220" alt="Notificação de alerta" />
 </p>
 
